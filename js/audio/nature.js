@@ -1,0 +1,19 @@
+// What an arena sounds like when nobody is shooting: a bed of sound, water and machines at their real places, and calls from random directions.
+import { sat } from '../util.js';
+const NEAR = 5;
+export class Nature {
+  constructor(snd) { this.snd = snd; this.on = []; this.t = 0; this.next = []; this.beds = []; this.noises = []; this.A = null; }
+  /** env.amb: { air, beds: { loop: volume }, calls: [[names, least gap, most gap, volume, near, far, how high]] }. noises: [{ x, y, z, k, v, ref, max }]. */
+  arena(env, noises) { this.stop(); const A = this.A = env.amb || null; this.noises = noises || []; this.beds = A && A.beds ? Object.entries(A.beds) : []; this.next = (A && A.calls || []).map(c => 1 + Math.random() * c[2] * .6); const need = new Set([...this.beds.map(b => b[0]), ...this.noises.map(n => n.k), ...(A && A.calls || []).flatMap(c => c[0]), ...(env.panes ? [] : [])]); this.snd.need([...need]); }
+  stop() { for (const [k] of this.beds) this.snd._lv(k, 0, .5); for (const o of this.on) this._end(o); this.on = []; this.ctx = null; }
+  _end(o) { try { o.g.gain.setTargetAtTime(0, this.snd.ctx.currentTime, .12); o.s.stop(this.snd.ctx.currentTime + .6); } catch { /* the output is gone already */ } }
+  /** world: how loud the arena is right now (quiet in menus), inside: 0 to 1. */
+  frame(dt, cam, world, inside) {
+    const S = this.snd, c = S.ctx; if (!c || c.state !== 'running') return; if (this.ctx !== c) { this.on = []; this.ctx = c; } const dim = this.A && this.A.indoor ? 1 : 1 - inside * .45; for (const [k, v] of this.beds) S._lv(k, world * v * dim, .4);
+    this.t -= dt; if (this.t <= 0) { this.t = .09; const L = this.noises.map(n => ({ n, d: Math.hypot(n.x - cam.x, n.y - cam.y, n.z - cam.z) })).filter(q => q.d < (q.n.max || 30)).sort((a, b) => a.d - b.d).slice(0, NEAR);
+      for (let i = this.on.length - 1; i >= 0; i--) if (!L.some(q => q.n === this.on[i].n)) { this._end(this.on[i]); this.on.splice(i, 1); }
+      for (const { n, d } of L) { let o = this.on.find(q => q.n === n); if (!o) { const b = S.buf.get(n.k); if (!b) continue; const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), p = c.createPanner(); s.buffer = b; s.loop = true; s.playbackRate.value = n.r || 1; f.type = 'lowpass'; g.gain.value = 0; p.panningModel = 'equalpower'; p.rolloffFactor = 0; s.connect(f); f.connect(g); g.connect(p); p.connect(S.amb); s.start(0, Math.random() * b.duration); o = { n, s, f, g, p }; this.on.push(o); }
+        const ref = n.ref || 3, max = n.max || 30, q = S.L, dx = n.x - q.x, dy = n.y - q.y, dz = n.z - q.z, m = Math.max(d, .4), wall = S.clear && d > 1.5 && !S.clear(q.x, q.y, q.z, n.x, n.y + .3, n.z), v = (n.v ?? 1) * world * (d < ref ? 1 : ref / d) * sat((max - d) / (max * .3)) * (wall ? .55 : 1), T = c.currentTime; o.g.gain.setTargetAtTime(v, T, .10); o.f.frequency.setTargetAtTime(wall ? 1300 : 16000 * Math.exp(-d / 26) + 900, T, .12); const w = m / Math.min(m, 1 + ref * .4), X = (dx * q.rx + dz * q.rz) / m, Y = dy / m, Z = -(dx * q.fx + dz * q.fz) / m, k = d < ref ? d / ref : 1; void w; if (o.p.positionX) { o.p.positionX.setTargetAtTime(X * k, T, .05); o.p.positionY.setTargetAtTime(Y * k, T, .05); o.p.positionZ.setTargetAtTime(Z * k - (1 - k), T, .05); } else o.p.setPosition(X * k, Y * k, Z * k - (1 - k)); } }
+    if (this.A && this.A.calls && world > .3) this.A.calls.forEach((q, i) => { if ((this.next[i] -= dt) > 0) return; const [names, lo, hi, v, near = 14, far = 40, up = 5] = q; this.next[i] = lo + Math.random() * (hi - lo); const a = Math.random() * 6.283, d = near + Math.random() * (far - near), k = names[Math.random() * names.length | 0]; S.at(k, cam.x + Math.cos(a) * d, cam.y + (Math.random() - .3) * up, cam.z + Math.sin(a) * d, { v: v * dim * (.7 + Math.random() * .5), ref: near, max: far * 2.2, r: .92 + Math.random() * .16, thru: true, dull: 46, echo: .8, hr: d < 25 }); });
+  }
+}

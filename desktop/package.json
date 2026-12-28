@@ -1,0 +1,10 @@
+{
+  "name": "bloody-feather",
+  "productName": "Bloody Feather",
+  "version": "1.6.2",
+  "description": "A first-person shooter where everybody is an armed chicken.",
+  "main": "main.cjs",
+  "private": true,
+  "scripts": { "start": "electron .", "build": "node build.mjs" },
+  "devDependencies": { "@electron/packager": "20.3.1", "electron": "45.8.2" }
+}

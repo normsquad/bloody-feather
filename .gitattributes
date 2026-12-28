@@ -1,0 +1,2 @@
+# files.json holds a fingerprint of every file, so git must never change line endings
+* -text

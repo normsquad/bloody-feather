@@ -1,0 +1,7 @@
+// Binary assets are stored gzipped, as base64 text inside small JSON files, so any web host can serve them.
+import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs'; import path from 'node:path'; import { gzipSync, gunzipSync } from 'node:zlib'; import { fileURLToPath } from 'node:url';
+const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'assets');
+export const save = (name, buf) => { const b = Buffer.from(buf); writeFileSync(path.join(dir, name + '.json'), JSON.stringify({ bytes: b.length, gz: 1, data: gzipSync(b, { level: 9 }).toString('base64') })); return b.length; };
+export const load = name => { const j = JSON.parse(readFileSync(path.join(dir, name + '.json'), 'utf8')), z = Buffer.from(j.data, 'base64'), b = j.gz ? gunzipSync(z) : z; return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); };
+/** Download sizes, so the loading bar can tell the truth. */
+export function sizes() { const o = { 'assets/models.json': statSync(dir + '/models.json').size }; for (const f of readdirSync(dir + '/maps').sort()) o['assets/maps/' + f] = statSync(dir + '/maps/' + f).size; for (const f of readdirSync(dir + '/surf').sort()) o['assets/surf/' + f] = statSync(dir + '/surf/' + f).size; writeFileSync(dir + '/../js/world/sizes.js', '// Written by the tools: size of each download in bytes.\nexport const SIZES = ' + JSON.stringify(o) + ';\n'); }

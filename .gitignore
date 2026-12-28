@@ -1,0 +1,10 @@
+node_modules/
+desktop/dist/
+.wrangler/
+.update/
+data/
+scores.json
+cloud/config.json
+.env
+*.pem
+*.log

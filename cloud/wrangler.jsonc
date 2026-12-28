@@ -1,0 +1,13 @@
+{
+  // Settings for Cloudflare. put-online.bat uses this file; there is nothing to change here.
+  "name": "bloody-feather",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-06-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  // keep what was typed in on the Cloudflare page
+  "keep_vars": true,
+  "send_metrics": false,
+  "durable_objects": { "bindings": [{ "name": "HUB", "class_name": "Hub" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Hub"] }]
+}
