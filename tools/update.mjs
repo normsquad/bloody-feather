@@ -11,11 +11,11 @@ export const fine = p => typeof p === 'string' && p.length < 200 && /^[\w][\w./-
 async function get(url, ms) { const r = await fetch(url, { signal: AbortSignal.timeout(ms), cache: 'no-store' }); if (!r.ok) throw new Error(`${r.status} for ${url}`); return Buffer.from(await r.arrayBuffer()); }
 
 /** Returns { version, restart }: restart when the server itself changed. Never throws. */
-export async function update(dir, say = () => {}) {
+export async function update(dir, say = () => {}, wait = 6000) {
   const none = { version: '', restart: false }, from = process.env.BF_UPDATE || (read(path.join(dir, 'update.json')) || {}).from; if (!from || process.env.BF_NO_UPDATE) return none;
   const tmp = path.join(dir, '.update'); try {
     const base = new URL(from.endsWith('/') ? from : from + '/'); if (base.protocol !== 'https:' && base.hostname !== 'localhost') throw new Error('the address must begin with https'); const mine = read(path.join(dir, 'files.json')) || { version: '0.0.0', files: {} };
-    const far = JSON.parse(await get(new URL('files.json?t=' + Date.now(), base), 6000)); if (!/^\d+\.\d+\.\d+$/.test(far.version) || !newer(far.version, mine.version)) return none; const list = Object.entries(far.files || {}).filter(([p, h]) => fine(p) && /^[0-9a-f]{64}$/.test(h)), need = list.filter(([p, h]) => { try { return hash(fs.readFileSync(path.join(dir, p))) !== h; } catch { return true; } });
+    const far = JSON.parse(await get(new URL('files.json?t=' + Date.now(), base), wait)); if (!/^\d+\.\d+\.\d+$/.test(far.version) || !newer(far.version, mine.version)) return none; const list = Object.entries(far.files || {}).filter(([p, h]) => fine(p) && /^[0-9a-f]{64}$/.test(h)), need = list.filter(([p, h]) => { try { return hash(fs.readFileSync(path.join(dir, p))) !== h; } catch { return true; } });
     say(`Updating from ${mine.version} to ${far.version}: ${need.length} files`); fs.rmSync(tmp, { recursive: true, force: true }); const Q = need.slice();
     await Promise.all(Array.from({ length: 8 }, async () => { for (let q; (q = Q.shift());) { const [p, h] = q, b = await get(new URL(p, base), 60000); if (hash(b) !== h) throw new Error(`${p} is not complete yet`); const f = path.join(tmp, p); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, b); } }));
     for (const [p] of need) { const f = path.join(dir, p); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.copyFileSync(path.join(tmp, p), f); } fs.writeFileSync(path.join(dir, 'files.json'), JSON.stringify(far, null, 1)); fs.rmSync(tmp, { recursive: true, force: true });

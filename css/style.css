@@ -233,3 +233,5 @@ input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:1.6r
 #bar[data-fit="2"] .logo b,#bar[data-fit="3"] .logo b,#bar[data-fit="4"] .logo b{display:none}
 #bar[data-fit="3"] nav,#bar[data-fit="4"] nav{gap:0}#bar[data-fit="3"] nav button,#bar[data-fit="4"] nav button{padding:0 .34rem;font-size:.68rem;letter-spacing:0}#bar[data-fit="3"] .cur,#bar[data-fit="4"] .cur{font-size:.86rem;padding:.35rem .3rem}
 #bar[data-fit="4"] nav{overflow-x:auto;scrollbar-width:none}
+.upbell{position:fixed;left:50%;bottom:1.1rem;transform:translateX(-50%);z-index:900;padding:.8rem 1.6rem;background:var(--red2);color:#fff;font-weight:800;border:.07rem solid #ffffff40;cursor:pointer;pointer-events:auto}
+.upbell:hover{filter:brightness(1.15)}

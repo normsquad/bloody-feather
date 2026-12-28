@@ -1,5 +1,9 @@
 // The version of the game and what changed in each one, newest first. After a change: add an entry here, then run  node tools/release.mjs
 export const UPDATES = [
+  { v: '1.6.6', date: '28 December 2026', name: 'Early Bird', list: [
+    ['Fixed', 'Updates no longer get stuck behind the daily rewards. If you are busy in the menu, a button tells you that an update is ready.'],
+    ['Better', 'The newest Windows download updates itself before the game opens.'],
+  ] },
   { v: '1.6.5', date: '28 December 2026', name: 'Of Age', list: [
     ['Fixed', 'The "I am 13 or older" box is back where it belongs, so you can make an account.'],
     ['Better', 'What you typed stays there when something in the form was wrong.'],
