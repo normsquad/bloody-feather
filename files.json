@@ -1,5 +1,5 @@
 {
- "version": "1.6.3",
+ "version": "1.6.4",
  "files": {
   "index.html": "72c4519b999ed41d07190766eaffe753e86b40d68ca4436a9a96b0c24d341575",
   "server.mjs": "9a671f281e1529d5200e22b8e6d9613d3b0f2aa0faf4768e7079cdc5222640b0",
@@ -23,11 +23,11 @@
   "js/data/pad.js": "c11b2b538f26acc2f79bdada4565303aa75fb640a7c680626e11bba144d455fd",
   "js/data/ranks.js": "378400fbfaa130b7a97211b3d74bb08db56cdb90d3bf337d1cb848f621b9bea2",
   "js/data/rewards.js": "64d0e219d78612b7228bb32544fcfe8135c033a203dc23b5f8029e402b601674",
-  "js/data/server.json": "a5ee77302989c745c5ab1f94c898174e6ac342fd0b04ce8d8d432ce8bffb27b6",
+  "js/data/server.json": "f500364ff7b91d9fdafaaf6fa4b415ecab774e6dc2a483a57089101a20cf92a0",
   "js/data/sets.js": "c8a68d1081f697cc8ae8f59fd582c617420a5c77e73c92e6914ca01c37c1df94",
   "js/data/skins.js": "cb94e8f4f8e4d221426c5f0ad74b87d45a94961627bc857282be158e0448ac71",
   "js/data/titles.js": "72fe4ea92a58270f0291d1700f249715ff1b81a9117e2b6e1fcf99bd726c83d5",
-  "js/data/updates.js": "0b9c754e1c52291dba080347ad7714e22161c18265a7591b2dcde1f94a4e9810",
+  "js/data/updates.js": "786e54bfcf2b6300d9ab759a9f46c2590750be6e337bbfe23e73adda8d081347",
   "js/data/weapons.js": "6566db4dab1d759cdb0132e8d9c3c6f34440f646a822480f94b6701cbc374899",
   "js/game/air.js": "e7ab0b35f60814a5388ec0e3e0436a70b3ee1f05de725017d1cacd2407b508eb",
   "js/game/bots.js": "105fccebf507c97ef827abf419a9fb34906a14d0c888ff7c996fd8421d0b5869",
