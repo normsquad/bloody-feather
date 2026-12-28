@@ -2,7 +2,15 @@
 
 The game on its own plays against bots. Accounts, friends, private lobbies and matches with real people need one small program on the internet that is always there: the server. Cloudflare runs it free of charge.
 
-## The easy way: Cloudflare
+## The easiest way: Cloudflare reads this repository
+
+1. On https://dash.cloudflare.com open **Workers & Pages** and choose **Create application**, then **GitHub**. Sign in to GitHub if asked, and pick this repository.
+2. Leave every setting as it is. The name has to be `bloody-feather`. Press **Save and Deploy**.
+3. The page shows the address, `https://bloody-feather.SOMETHING.workers.dev`. Write it in `js/data/server.json`, add a version in `js/data/updates.js`, run `node tools/release.mjs` and push. Every Windows copy then knows the server with its next update.
+
+Every push to `main` also updates the server. Accounts stay.
+
+## Another way: from your own computer
 
 1. Unpack the server folder and double-click **`cloud/put-online.bat`**. It needs Node.js and offers to install it.
 2. Your browser opens. Sign in to Cloudflare, or make an account there (free, no card), and press **Allow**. The first time you also choose a name for your free `workers.dev` address. Take a neutral one: every copy of the game connects to it.

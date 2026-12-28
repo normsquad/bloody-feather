@@ -1,5 +1,8 @@
 // The version of the game and what changed in each one, newest first. After a change: add an entry here, then run  node tools/release.mjs
 export const UPDATES = [
+  { v: '1.6.3', date: '28 December 2026', name: 'Ready for Friends', list: [
+    ['Better', 'Online play can now be switched on by an update, so there is nothing for you to set up.'],
+  ] },
   { v: '1.6.2', date: '28 December 2026', name: 'Fresh Feathers', list: [
     ['New', 'The Windows app can update itself. It looks for a new version when it opens and restarts from the menu, never in the middle of a match.'],
   ] },
