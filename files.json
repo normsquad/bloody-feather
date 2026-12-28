@@ -1,5 +1,5 @@
 {
- "version": "1.6.4",
+ "version": "1.6.5",
  "files": {
   "index.html": "72c4519b999ed41d07190766eaffe753e86b40d68ca4436a9a96b0c24d341575",
   "server.mjs": "9a671f281e1529d5200e22b8e6d9613d3b0f2aa0faf4768e7079cdc5222640b0",
@@ -27,7 +27,7 @@
   "js/data/sets.js": "c8a68d1081f697cc8ae8f59fd582c617420a5c77e73c92e6914ca01c37c1df94",
   "js/data/skins.js": "cb94e8f4f8e4d221426c5f0ad74b87d45a94961627bc857282be158e0448ac71",
   "js/data/titles.js": "72fe4ea92a58270f0291d1700f249715ff1b81a9117e2b6e1fcf99bd726c83d5",
-  "js/data/updates.js": "786e54bfcf2b6300d9ab759a9f46c2590750be6e337bbfe23e73adda8d081347",
+  "js/data/updates.js": "beb91e4eb3653e569d585fdbf139539c01ccec59befea98549d93673d7d6d41d",
   "js/data/weapons.js": "6566db4dab1d759cdb0132e8d9c3c6f34440f646a822480f94b6701cbc374899",
   "js/game/air.js": "e7ab0b35f60814a5388ec0e3e0436a70b3ee1f05de725017d1cacd2407b508eb",
   "js/game/bots.js": "105fccebf507c97ef827abf419a9fb34906a14d0c888ff7c996fd8421d0b5869",
@@ -105,7 +105,7 @@
   "js/ui/ranked.js": "e9b2ee9670124726905b01dfde53042242ff9a3af473d92a9b08523c75913c74",
   "js/ui/screens.js": "61ffba1b068e3eff743672cd6c6b0b2079dec9a395ee8d276de433da872a6d04",
   "js/ui/shop.js": "81174c23d39d74cce66a35b720e4ee40a01722fccd0269f2d5674cce7cb900ea",
-  "js/ui/social.js": "2ec063530a8b19a72fcc3a2771d5a03df769d37528f5597a53e214a68a5fea9e",
+  "js/ui/social.js": "33d96ca6a3d3ef97d9af932c94a1491f879f27d716c7d1cdc1e65bcefdf4efb6",
   "js/ui/tags.js": "a3bd8a48653d278311e5f2828c432b0f787ef15abcebd1704d458d222dc8e7ee",
   "js/util.js": "d3e1a05b8dbd7d73dc6f49fd1e150d645b422da6cd32ae1682fa18b3948a8614",
   "js/view.js": "2358719815e7a66a8b1f50d66c02d2a9ecc6a490ce27c6b0001b9a84ec87e00b",
@@ -146,7 +146,7 @@
   "js/world/waves.js": "995d5eb3c6e9b2a11db4a2fa66c2b23fdfddc585fa6427a741477727c4a415b4",
   "css/fonts.css": "2c66537d92b093568c7ec5e317a64960f8c21696715b3a9be1a066b31632ff89",
   "css/ranked.css": "e1472837e0e5bde2d1a86d783f91a33eb5dc0457747f06fcd4d78fa6f5aa7bdf",
-  "css/style.css": "a164456894cbf7d8745e248baa41299df6d53ec596a11caa0a570ce9fa035770",
+  "css/style.css": "d39e43111f3114ae2026b48f911c23b24ed77250cbc2ef7b3fadb9da33c29e9b",
   "css/titles.css": "b602256b7b1a3924630c15af089fcd061e96abea93bbdbabb91465e15483d2ae",
   "assets/archivo.LICENSE.txt": "108b4e57c9c796d3d38d0428ca7ee39de47ad93187302718d9b2d8864b9b716b",
   "assets/icons/bird-alien.webp": "4c4c1f7b164700cfcb9b049e3612488d33cd153c61b86051f8b20064982d5150",

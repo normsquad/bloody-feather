@@ -2,7 +2,7 @@
 {
 	// Replace 1000 with your App ID and 1001 with your Depot ID (both are on your game's page at partner.steamgames.com)
 	"AppID" "1000"
-	"Desc" "Bloody Feather 1.6.4"
+	"Desc" "Bloody Feather 1.6.5"
 	"ContentRoot" "../dist/Bloody Feather-win32-x64/"
 	"BuildOutput" "../dist/steam-output/"
 	"Depots"

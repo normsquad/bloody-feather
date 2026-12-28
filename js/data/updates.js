@@ -1,5 +1,9 @@
 // The version of the game and what changed in each one, newest first. After a change: add an entry here, then run  node tools/release.mjs
 export const UPDATES = [
+  { v: '1.6.5', date: '28 December 2026', name: 'Of Age', list: [
+    ['Fixed', 'The "I am 13 or older" box is back where it belongs, so you can make an account.'],
+    ['Better', 'What you typed stays there when something in the form was wrong.'],
+  ] },
   { v: '1.6.4', date: '28 December 2026', name: 'Birds of a Feather', list: [
     ['New', 'Online play is on. Make an account on the Friends page, add your friends by name, host a lobby and start together.'],
   ] },
