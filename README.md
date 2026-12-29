@@ -59,7 +59,25 @@ Every key can be changed under Settings, Keys. PlayStation and Xbox controllers 
 | Empire | A hundred chickens with spears, bows and horses in the desert, an emperor on each side, and three jets. The last army standing wins |
 | Aerial Assault | Fifty jets over the trenches, then the last bird standing on the ground |
 
-Every mode except Aerial Assault can be played with friends in a lobby. Bots fill the empty places.
+Every mode except Aerial Assault can be played with friends in a lobby, Ranked too. Bots fill the empty places. Friends in your lobby stand next to you on the main menu, where everybody readies up.
+
+## Match Replay
+
+The screen at the end of every match has MATCH REPLAY. It plays the whole match again, on any mode, including online ones.
+
+| Key | Does |
+| --- | --- |
+| Space | Play or pause |
+| Left, Right | Jump 5 seconds |
+| Up, Down | Change the speed, from a quarter to eight times |
+| J, L | Rewind, fast forward. Press again to go quicker |
+| Q, E | Previous or next player |
+| 1, 2, 3 | Follow, first person, free fly (W A S D, E up, Q down, Shift faster) |
+| C | Start a clip, and C again to stop and save it as a video |
+| H | Hide the controls |
+| Esc | Leave |
+
+A replay is kept until the next match starts. Clips are yours to keep.
 
 Maps: Canal Yard, Sandstorm, Blackrock Foundry, Safehouse, Outpost Kilo, No Man's Land, Neon District, Harrow Farm, Halcyon Bravo, Serpent Falls (jungle), Lantern Garden (cherry blossoms), SSN Kraken (submarine), Aquila Station (space), Palm Paradise (resort), Feather Bowl (stadium) and The Big Kitchen. Naval Warfare has its own sea.
 
@@ -129,6 +147,9 @@ See `desktop/STEAM.md`.
 | Ranks, points and their rewards | `js/data/ranks.js` |
 | Titles | `js/data/titles.js`, and their animation in `css/titles.css` |
 | Match length, score to win, bot skill | `js/data/modes.js` |
+| Gun mods: what they do and cost | `js/data/mods.js` |
+| Names that are refused | `js/data/names.js` |
+| What a replay remembers | `js/game/tape.js` |
 | Battle pass, daily rewards, wheel, challenges, bundles | `js/data/rewards.js` |
 | Finishes and crate odds | `js/data/skins.js`, and their patterns in `js/render/skins.js` and `skins2.js` |
 | Stored pictures: surface textures and icons (redraw after changing a chicken, finish, gun or surface) | `node tools/build-pictures.mjs` writes `assets/surf`, `assets/icons` and `js/data/icons.js` |

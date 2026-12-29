@@ -20,6 +20,8 @@ void main(){ vec3 V = uCam - vP; float dist = length(V); V /= dist; vec3 n = vN*
     this.group = new THREE.Group(); this.group.add(this.mesh, this.bits); this.tint = tint; this.reset();
   }
   reset() { this.panes.forEach((p, i) => { for (let j = 0; j < 4; j++) this.st[i * 4 + j] = p.hard ? -1 : 0; }); this.geo.attributes.st.needsUpdate = true; this.sh.length = 0; }
+  /** Put it as it was at some moment: these panes gone, the rest whole, nothing in the air. */
+  broken(L) { this.reset(); for (const i of L) if (this.panes[i] && !this.panes[i].hard) for (let j = 0; j < 4; j++) this.st[i * 4 + j] = 1 + (i % 17) * .3; }
   /** Break pane i. dx, dz: the way the hit was going; x, y, z: where. */
   smash(i, dx = 0, dz = 0, x, y, z, few = 1) {
     const p = this.panes[i]; if (!p || p.hard) return; for (let j = 0; j < 4; j++) this.st[i * 4 + j] = 1 + (i % 17) * .3; this.geo.attributes.st.needsUpdate = true; const w = p.a1 - p.a0, h = p.y1 - p.y0, n = Math.min(70, 14 + w * h * 9) * few | 0, E = [0, 1, 2].map(k => this.tint[i * 16 + k]), mx = p.ax === 'x' ? (p.a0 + p.a1) / 2 : p.c, mz = p.ax === 'x' ? p.c : (p.a0 + p.a1) / 2, R = Math.random; const fl = [-1, 1].map(s => { const q = this.bvh.ray(mx + (p.ax === 'x' ? 0 : s * .5), p.y0 + .3, mz + (p.ax === 'x' ? s * .5 : 0), 0, -1, 0, 12); return q ? q.y + .012 : p.y0 - 12; });

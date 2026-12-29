@@ -1,5 +1,6 @@
 // Everything in the sky over the trenches: jets with their burners and smoke, tracers, fireballs, clouds, parachutes and
 // the cockpit around your own head. One draw call per kind of thing, however many there are.
+import { built } from './brew.js';
 import { THREE, G, shader, geom, still } from './shared.js';
 import { HEAD, NOISE, LIGHT, LIFT } from './glsl.js';
 import { S } from './fx.js';
@@ -112,7 +113,7 @@ export class Jets {
   }
   dispose() { this.P.scene.remove(this.g); this.g.traverse(m => { if (m.geometry) { m.geometry.dispose(); m.material.dispose(); } }); }
   /** Compile everything while a loading picture is up. */
-  warm() { this.jm.geometry.instanceCount = this.fm.geometry.instanceCount = this.cm.geometry.instanceCount = this.pm.geometry.instanceCount = 0; return this.P.r.compileAsync(this.g, this.P.cam, this.P.scene).catch(() => {}); }
+  warm() { this.jm.geometry.instanceCount = this.fm.geometry.instanceCount = this.cm.geometry.instanceCount = this.pm.geometry.instanceCount = 0; return built(this.P.r, this.g, this.P.cam, this.P.scene).catch(() => {}); }
 
   // ----------------------------------------------------------------------------------------------- fire, smoke and tracers
   tracer(fx, x, y, z, dx, dy, dz, own, atMe) { const v = 980, L = own ? 26 : 34, c = own ? [9, 5.4, 1.6] : atMe ? [9, 1.6, .7] : [7, 3.6, 1.2]; fx.add({ x: x + dx * L * .5, y: y + dy * L * .5, z: z + dz * L * .5, vx: dx * v, vy: dy * v, vz: dz * v, len: L, life: own ? .75 : .55, s0: own ? .16 : .30, s1: own ? .75 : .45, r: c[0], G: c[1], b: c[2], type: S.STREAK, fade: 0, a: .9 }); if (own) fx.add({ x, y, z, life: .05, s0: .4, s1: .7, r: 5, G: 2.8, b: .8, type: S.GLOW, a: .4 }); }

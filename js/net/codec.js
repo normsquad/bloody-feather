@@ -1,4 +1,5 @@
 // Turns players, gear and match state into short lists of numbers, and checks everything that comes back from other people.
+import { cleanMods } from '../data/mods.js';
 import { TITLE_IDS } from '../data/titles.js';
 import { FEAT_IDS } from '../data/feats.js';
 import { WEAPONS, GUN_IDS, LADDER } from '../data/weapons.js';
@@ -20,16 +21,21 @@ export function shortId(id) { let a = 2166136261, b = 5381; for (const c of Stri
 // ---- gear and looks: two characters for each choice
 export const packLook = l => enc(cleanLook(l));
 export const readLook = s => { const l = dec(s); return cleanLook(l.length ? l : null); };
-export function packLoad(L) { const g = L.guns || [], s = L.skins || {}; return enc([0, 1, 2].map(i => GUN_IDS.indexOf(g[i])).concat([0, 1, 2].map(i => SKIN_IDS.indexOf(s[g[i]] || 'stock')), [0, 1, 2].map(i => ABILITY_IDS.indexOf((L.abil || [])[i])), [0, 1].map(i => PASSIVE_IDS.indexOf((L.pass || [])[i])), [LETHAL_IDS.indexOf(L.leth || 'frag')])); }
+const BENCH = g => [g[0], g[1], 'longbow', 'striker']; // the last two are what the one-gun modes hand out
+const packMods = (g, m) => { const k = BENCH(g).map(i => ((m || {})[i] || '000000').padEnd(6, '0').slice(0, 6)).join(''); return /[^0]/.test(k) ? k : ''; };
+export function packLoad(L) { const g = L.guns || [], s = L.skins || {}; return enc([0, 1, 2].map(i => GUN_IDS.indexOf(g[i])).concat([0, 1, 2].map(i => SKIN_IDS.indexOf(s[g[i]] || 'stock')), [0, 1, 2].map(i => ABILITY_IDS.indexOf((L.abil || [])[i])), [0, 1].map(i => PASSIVE_IDS.indexOf((L.pass || [])[i])), [LETHAL_IDS.indexOf(L.leth || 'frag')])) + packMods(g, L.mods); }
 export function readLoad(s) {
-  const n = dec(s), base = ['warden', 'striker', 'knife'], guns = base.map((d, i) => { const g = GUN_IDS[n[i]]; return g && WEAPONS[g].slot === i ? g : d; }), skins = {}; guns.forEach((g, i) => { skins[g] = SKIN_IDS[n[3 + i]] || 'stock'; }); const uniq = L => L.filter((x, i) => x && L.indexOf(x) === i);
-  return { guns, skins, abil: uniq([6, 7, 8].map(i => ABILITY_IDS[n[i]])), pass: uniq([9, 10].map(i => PASSIVE_IDS[n[i]])), leth: LETHAL_IDS[n[11]] || 'frag' };
+  const n = dec(s), base = ['warden', 'striker', 'knife'], guns = base.map((d, i) => { const g = GUN_IDS[n[i]]; return g && WEAPONS[g].slot === i ? g : d; }), skins = {}; guns.forEach((g, i) => { skins[g] = SKIN_IDS[n[3 + i]] || 'stock'; }); const uniq = L => L.filter((x, i) => x && L.indexOf(x) === i), mods = {}, mk = String(s || '').slice(24, 48); BENCH(guns).forEach((g, i) => { const k = mods[g] || cleanMods(g, mk.slice(i * 6, i * 6 + 6)); if (k) mods[g] = k; });
+  return { guns, skins, mods, abil: uniq([6, 7, 8].map(i => ABILITY_IDS[n[i]])), pass: uniq([9, 10].map(i => PASSIVE_IDS[n[i]])), leth: LETHAL_IDS[n[11]] || 'frag' };
 }
 
 // ---- who a player is
 // title, badge and rank step next to a name
 const packTag = t => t ? [TITLE_IDS.indexOf(t[0]), FEAT_IDS.indexOf(t[1]), t[2] ?? -1] : 0, readTag = t => Array.isArray(t) ? [TITLE_IDS[num(t[0], -1, 999, -1)] || '', FEAT_IDS[num(t[1], -1, 999, -1)] || '', Math.floor(num(t[2], -1, 23, -1))] : ['', '', -1];
 export const packWho = (d, load, j, away, wait, tag) => ({ x: packTag(tag), n: cleanName(d.name) || 'Player', l: packLook(d.look), g: packLoad(load), v: d.lv, j, a: away ? 1 : 0, w: wait ? 1 : 0 });
+/** The same for the lobby on the main menu, where nobody is in a match yet. */
+export const packWear = (d, load, tag, r) => ({ l: packLook(d.look), g: packLoad(load), x: packTag(tag), v: d.lv, r });
+export const readWear = (w, name) => ({ name, look: readLook(w && w.l), load: readLoad(w && w.g), tag: readTag(w && w.x), lv: int(w && w.v, 1, 9999, 1), r: int(w && w.r, 0, 99, 0) });
 export function readWho(o) { if (!o || typeof o !== 'object') return null; return { name: cleanName(o.n) || 'Player', look: readLook(o.l), load: readLoad(o.g), tag: readTag(o.x), key: `${o.n}|${o.l}|${o.g}|${o.x}`, lv: int(o.v, 1, 9999, 1), j: num(o.j, 0, 9e15, 9e15), away: !!o.a, wait: !!o.w }; }
 
 // ---- one player at one moment. People and bots who are not on the field only send two numbers.

@@ -1,5 +1,6 @@
 // Rules for the big battles that need more than a kill count: Conquer (hold ground) and Infection (hold the fort).
 // The ships have a file of their own, fleet.js. A rules object is asked by Sim and Brains at a few marked places.
+import { gunStats } from '../data/mods.js';
 import { Empire } from './empire.js';
 import { clamp } from '../util.js';
 import { WEAPONS } from '../data/weapons.js';
@@ -27,11 +28,11 @@ export class Conquer {
   held(t) { let n = 0; for (const p of this.pts) if (p.own === t) n++; return n; }
   /** k runs from -1 (side 0 has it) to 1 (side 1). */
   step(dt) {
-    const s = this.s; for (const p of this.pts) { p.n[0] = p.n[1] = 0; p.by.length = 0; }
+    const s = this.s; if (s.host && (this.ordT = (this.ordT || 0) - dt) <= 0) { this.ordT = 1; this._orders(); } for (const p of this.pts) { p.n[0] = p.n[1] = 0; p.by.length = 0; }
     for (const a of s.actors.values()) if (a.alive) for (const p of this.pts) if (Math.abs(a.y - p.y) < 3.2 && Math.hypot(a.x - p.x, a.z - p.z) < p.r) { p.n[a.team]++; p.by.push(a); }
     for (const p of this.pts) {
       const d = p.n[1] - p.n[0], hot = p.n[0] > 0 && p.n[1] > 0; if (hot && !p.hot && p.own >= 0) s.ev.push({ t: 'point', k: 'hot', p }); p.hot = hot ? 1 : 0; const was = p.own;
-      if (d) p.k = clamp(p.k + Math.sign(d) * Math.min(3, Math.abs(d)) * dt * .115, -1, 1); else if (!p.n[0] && !p.n[1] && p.own >= 0) p.k = clamp(p.k + (p.own ? 1 : -1) * dt * .06, -1, 1);
+      if (d) p.k = clamp(p.k + Math.sign(d) * Math.min(3, Math.abs(d)) * dt * (p.own >= 0 ? .085 : .11), -1, 1); else if (!p.n[0] && !p.n[1] && p.own >= 0) p.k = clamp(p.k + (p.own ? 1 : -1) * dt * .06, -1, 1);
       if (!s.host) { p.k = p.own === 0 ? Math.min(p.k, -.01) : p.own === 1 ? Math.max(p.k, .01) : clamp(p.k, -.99, .99); if (p.own >= 0) this.land[p.own] += dt; continue; } // the host says when a point changes hands
       if (p.own === 0 && p.k >= 0 || p.own === 1 && p.k <= 0) p.own = -1; if (p.k <= -1) p.own = 0; else if (p.k >= 1) p.own = 1;
       if (p.own !== was) this._flip(p, was, d > 0 ? 1 : 0);
@@ -47,14 +48,28 @@ export class Conquer {
   check() { const s = this.s; if (this.sweep > 15) { this.swept = 1; s.end(this.all); } else if (s.left <= 0) { const d = s.score[0] - s.score[1] || Math.round(this.land[0] - this.land[1]); s.end(d === 0 ? -1 : d > 0 ? 0 : 1); } }
   spawnPoint(a) {
     const s = this.s; if (a.kind === 'bot' && a.deaths) a.load = botLoadout(s.rng, s.wear); /* fresh guns every life, so neither side is stuck with a bad draw */ const H = s.W.held, foes = s.list.filter(b => b.alive && b.team !== a.team), G = this.pts.filter(p => p.own === a.team && !p.n[1 - a.team] && !foes.some(f => D2(f, p) < 11)); let L = H.base[a.team];
-    if (G.length && s.rng() < .62) { const t = this.pts.filter(p => p.own !== a.team); G.sort((p, q) => Math.min(...t.map(o => D2(p, o)), 99) - Math.min(...t.map(o => D2(q, o)), 99)); L = H.near[G[Math.min(G.length - 1, s.rng() * 1.6 | 0)].i]; }
+    if (G.length && s.rng() < .62) { const t = this.pts.filter(p => p.own !== a.team); G.sort((p, q) => Math.min(...t.map(o => D2(p, o)), 99) - Math.min(...t.map(o => D2(q, o)), 99)); const need = a.kind === 'bot' && s.rng() < .6 ? G.map(p => { let n = 0; for (const o of s.actors.values()) if (o.alive && o !== a && D2(o, p) < 18) n += o.team === a.team ? 1 : -2; return [n, p]; }).sort((x, y) => x[0] - y[0])[0][1] : null; L = H.near[(need || G[Math.min(G.length - 1, s.rng() * 1.6 | 0)]).i]; }
     let b = null, bs = -1e9; for (let i = 0; i < 9; i++) { const q = L[s.rng() * L.length | 0]; let v = s.rng() * 6; for (const p of s.actors.values()) if (p.alive) { const d = D2(p, q); if (d < 1.5) v -= 40; if (p.team !== a.team) { if (d < 12) v -= 25; else if (d < 34 && s.W.bvh.clear(p.x, p.y + 1.6, p.z, q.x, q.y + 1.4, q.z)) v -= 14; } } if (v > bs) { bs = v; b = q; } }
     return { x: b.x, y: b.y, z: b.z, yaw: b.yaw ?? Math.atan2(b.x, b.z) };
   }
   goal(a, b) {
-    const s = this.s, r = s.rng, t = a.team; b.obj = true; const cur = b.pt !== undefined ? this.pts[b.pt] : null; if (cur && b.ptT > s.time && (cur.own !== t || cur.k * (t ? 1 : -1) < .95 || cur.n[1 - t])) return this._at(cur, r);
+    const s = this.s, r = s.rng, t = a.team; b.obj = true; if (b.def !== undefined && this.pts[b.def].own === t) return this._post(a, b, this.pts[b.def]); if (b.att !== undefined && this.pts[b.att].own !== t) return this._at(this.pts[b.att], r); const cur = b.pt !== undefined ? this.pts[b.pt] : null; if (cur && b.ptT > s.time && (cur.own !== t || cur.k * (t ? 1 : -1) < .95 || cur.n[1 - t])) return this._at(cur, r);
     let best = null, bs = -1e9; for (const p of this.pts) { const mine = p.own === t, d = D2(a, p); let v = -d * .5 + r() * 22; if (mine) v += p.n[1 - t] ? 14 : b.role < 1 ? 6 : -16; else v += 12 + (p.own === -1 ? 5 : 0); const pals = this.go ? this.go[t][p.i] : 0; v -= pals * 1.5; if (v > bs) { bs = v; best = p; } }
     b.pt = best.i; b.ptT = s.time + r.range(9, 18); this.go = [[0, 0, 0, 0], [0, 0, 0, 0]]; if (s.brains) for (const [id, q] of s.brains.m) { const o = s.actors.get(id); if (o && o.alive && q.pt !== undefined) this.go[o.team][q.pt]++; } return this._at(best, r);
+  }
+  /** Standing guard: most of them inside the circle, the others at the ways in. When somebody comes for the point, everybody steps back into it. */
+  _post(a, b, p) { const s = this.s, r = s.rng, N = s.W.held.near[p.i]; b.obj = true; if (p.n[1 - a.team] || p.k * (a.team ? 1 : -1) < .95 || !N.length || b.role < 3) { if (!p.n[1 - a.team] && D2(a, p) < 4.5 && r() < .55) return null; return this._at(p, r); } if (b.nook === undefined || b.nookP !== p.i || r() < .16) { b.nook = r() * N.length | 0; b.nookP = p.i; } const q = N[b.nook]; return D2(a, q) < 1.6 && Math.abs(a.y - q.y) < 1 ? null : q; }
+  /** Once a second each side decides who holds what it has and who goes for the next point. Guards come from whoever is nearest, so the birds that take a point are the ones that stay. */
+  _orders() {
+    const s = this.s, M = s.brains && s.brains.m; if (!M) return; for (const t of [0, 1]) {
+      const all = []; let mx = 0, mz = 0; for (const [id, b] of M) { const a = s.actors.get(id); if (a && a.mine && a.kind === 'bot' && a.team === t && a.alive) { all.push([a, b]); mx += a.x; mz += a.z; } else if (b) b.def = b.att = undefined; } if (!all.length) continue; mx /= all.length; mz /= all.length;
+      const own = this.pts.filter(p => p.own === t), rest = this.pts.filter(p => p.own !== t), unit = all.length / 31, foes = s.list.filter(v => v.alive && v.team !== t), near = p => { let n = 0; for (const v of foes) if (Math.abs(v.y - p.y) < 6 && D2(v, p) < 21) n++; return n; };
+      const W = own.map(p => { const q = near(p) + p.n[1 - t]; return { p, q, n: Math.max(1, Math.round((3.6 + Math.min(8, q * 1.3)) * unit)) }; }).sort((x, y) => y.q - x.q); let left = Math.floor(all.length * (rest.length ? .58 : 1)); for (const w of W) { w.n = Math.min(w.n, Math.max(0, left)); left -= w.n; }
+      for (const e of all) if (e[1].def !== undefined && !W.some(w => w.p.i === e[1].def)) e[1].def = undefined;
+      for (const w of W) { const G = all.filter(e => e[1].def === w.p.i).sort((x, y) => D2(x[0], w.p) - D2(y[0], w.p)); while (G.length > w.n + 1) { const e = G.pop(); e[1].def = undefined; e[1].goalT = Math.min(e[1].goalT, .3); } if (G.length < w.n) { const F = all.filter(e => e[1].def === undefined).sort((x, y) => D2(x[0], w.p) - D2(y[0], w.p)); for (const e of F.slice(0, w.n - G.length)) { e[1].def = w.p.i; e[1].att = undefined; e[1].goalT = Math.min(e[1].goalT, .3); } } }
+      const T = this.aim && this.aim[t]; let A = T && T.p.own !== t && s.time < T.t ? T.p : null; if (!A && rest.length) { let bs = -1e9; for (const p of rest) { const v = -Math.hypot(p.x - mx, p.z - mz) - near(p) * 2.2 + (p.own === -1 ? 14 : 0) + s.rng() * 22; if (v > bs) { bs = v; A = p; } } this.aim = this.aim || []; this.aim[t] = { p: A, t: s.time + s.rng.range(28, 45) }; } const B = rest.filter(p => p !== A).sort((x, y) => near(x) - near(y))[0];
+      for (const [a, b] of all) { if (b.def !== undefined) continue; if (b.att !== undefined && this.pts[b.att].own !== t && b.attT > s.time) continue; if (!A) { b.att = undefined; continue; } const p = B && (b.role === 4 || D2(a, B) < 16 && D2(a, A) > 30) ? B : A; b.att = p.i; b.attT = s.time + s.rng.range(14, 24); }
+    }
   }
   // ---- what the player is shown
   hud(me) { const s = this.s, t = me.team, L = this.pts.map(p => ({ l: p.id, c: p.own < 0 ? 'n' : p.own === t ? 'us' : 'them', g: Math.abs(p.k) < .01 ? 'n' : (p.k > 0 ? 1 : 0) === t ? 'us' : 'them', k: Math.abs(p.k), hot: p.hot })), at = this.pts.find(p => me.alive && Math.abs(me.y - p.y) < 3.2 && D2(me, p) < p.r); let bar = null; if (at) { const mine = (at.k > 0 ? 1 : 0) === t, full = Math.abs(at.k) >= 1; bar = { t: at.n[0] && at.n[1] ? `${at.id} is contested` : at.own === t && full ? `${at.id} is yours` : mine || !at.k ? `Taking ${at.id}` : `Clearing ${at.id}`, k: Math.abs(at.k), c: mine ? 'us' : 'them' }; } if (this.sweep > 0) bar = { t: `${this.all === t ? 'You hold' : 'They hold'} every point: ${Math.ceil(15 - this.sweep)}`, k: this.sweep / 15, c: this.all === t ? 'us' : 'them' }; return { a: this.held(t), b: this.held(1 - t), mode: 'POINTS HELD', row: L, bar, sub: [Math.round(this.land[t]), Math.round(this.land[1 - t])], subT: 'LAND' }; }
@@ -123,7 +138,7 @@ export class Infect {
   step(dt) {
     const s = this.s, T = s.time; let z = 0, core = 0, safe = 0; const c = s.W.core; for (const a of s.actors.values()) { if (a.due && a.deadT > .06) this.turn(a); if (!a.alive) continue; if (a.sick && this.within(a)) z++; if (Math.abs(a.x - c.x) < c.hx && Math.abs(a.z - c.z) < c.hz && a.y < 2) a.sick ? core++ : safe++; }
     // no player defends a fort with an empty gun: the last round spent brings the full load back. Bots have to make theirs last
-    for (const a of s.actors.values()) if (a.human && a.alive && !a.sick) for (const g of a.guns) if (g && WEAPONS[g.id].mag && g.mag <= 0 && g.res <= 0) { g.mag = WEAPONS[g.id].mag; g.res = WEAPONS[g.id].reserve || 0; s.ev.push({ t: 'ammo', a }); }
+    for (const a of s.actors.values()) if (a.human && a.alive && !a.sick) for (const g of a.guns) if (g && WEAPONS[g.id].mag && g.mag <= 0 && g.res <= 0) { g.mag = gunStats(g).mag; g.res = gunStats(g).reserve || 0; s.ev.push({ t: 'ammo', a }); }
     this.first = 0; if (z && !this.inside && T - this.warn > 12) { this.warn = T; s.ev.push({ t: 'breach' }); } this.inside = z; this.core = core; this.safe = safe; const net = core - safe; this.meter = clamp(this.meter + (net > 0 ? Math.min(2.5, .6 + net * .4) / TAKE : core ? 0 : -1 / 80) * dt, 0, 1); // defenders standing in the keep hold it
     if (!s.host) { s.score[0] = this.n(0); s.score[1] = this.n(1); return; } this.focT -= dt; if (this.focT <= 0) { const o = this.gates.filter(g => !g.up); this.focus = o.length ? o[s.rng() * o.length | 0].i : s.rng() * 4 | 0; this.focT = s.rng.range(20, 34); }
     // how far along the infected ought to be by now, against how far they are

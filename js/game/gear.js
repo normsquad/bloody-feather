@@ -2,6 +2,7 @@
 // orbs are in the air (sim.orbs), gear stands somewhere (sim.gear), zones are areas with a lasting effect (sim.zones).
 // Everybody simulates every one of them. Damage is only dealt where `real` is set: on the machine of whoever used it. Effects on a
 // person (slowed, blinded, jammed...) are applied by the machine that person belongs to.
+import { gunStats } from '../data/mods.js';
 import { ABILITIES } from '../data/abilities.js';
 import { LETHALS } from '../data/lethals.js';
 import { WEAPONS } from '../data/weapons.js';
@@ -117,7 +118,7 @@ export function traceGear(s, ox, oy, oz, dx, dy, dz, R, from) { for (const g of 
 /** Returns undefined for an ability this file does not know, false when it cannot be used now, else the numbers others need. */
 export function cast(s, a, id, yaw, pitch, real, args, e) {
   const A = ABILITIES[id], W = s.W, ey = a.y + a.eye, self = { plate: 'armor', surge: 'surge', thorns: 'thorn', leech: 'leech', stand: 'stand' }[id]; if (self) { a[self] = A.dur; return []; }
-  if (id === 'supply') { if (real) { for (const g of a.guns) if (g && WEAPONS[g.id].mag) { g.mag = WEAPONS[g.id].mag; g.res = WEAPONS[g.id].reserve; } a.reload = null; if (a.leth && a.leth.n < a.leth.max + 1) a.leth.n++; } return []; }
+  if (id === 'supply') { if (real) { for (const g of a.guns) if (g && WEAPONS[g.id].mag) { g.mag = gunStats(g).mag; g.res = gunStats(g).reserve; } a.reload = null; if (a.leth && a.leth.n < a.leth.max + 1) a.leth.n++; } return []; }
   if (id === 'blink') {
     e.fx = a.x; e.fy = a.y; e.fz = a.z; if (!real) { [e.x, e.y, e.z] = args; a.warp = true; return []; } dirFrom(yaw, Math.max(pitch, -.6), D); const h = W.bvh.ray(a.x, ey, a.z, D.x, D.y, D.z, 12.4); let d = h ? h.d - .45 : 12; for (; d > .8; d -= .4) { const x = a.x + D.x * d, z = a.z + D.z * d; let y = ey + D.y * d - 1.5; const f = W.bvh.ray(x, y + 1.6, z, 0, -1, 0, 1.75); if (f) y = Math.max(y, f.y + .03); if (Math.abs(x) > W.bounds.x - .4 || Math.abs(z) > W.bounds.z - .4) continue; if (!W.bvh.capsule(x, y, z, .36, a.h, C) || C.pen < .02) { a.x = x; a.y = y; a.z = z; a.vy = 0; a.ground = false; a.hook = null; a.hist.length = 0; e.x = x; e.y = y; e.z = z; return [x, y, z]; } } return false;
   }

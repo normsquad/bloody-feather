@@ -3,7 +3,7 @@ import { LADDER } from './weapons.js';
 export const MODES = {
   tdm:    { name: 'Team Deathmatch', short: 'TDM', teams: 1, goal: 60, time: 360, size: 10, desc: 'Two squads of five. First to 60 kills.' },
   ffa:    { name: 'Free For All', short: 'FFA', teams: 0, goal: 30, time: 420, size: 10, desc: 'No squads, no friends. First to 30 kills.' },
-  ctf:    { name: 'Capture the Flag', short: 'CTF', teams: 1, goal: 3, time: 480, size: 10, flags: 1, desc: 'Take their flag and bring it home three times.' },
+  ctf:    { name: 'Capture the Flag', short: 'CTF', teams: 1, goal: 4, time: 600, size: 10, flags: 1, desc: 'Take their flag and bring it home. First to four wins.' },
   confirm:{ name: 'Kill Confirmed', short: 'Confirmed', teams: 1, goal: 45, time: 420, size: 10, tags: 1, desc: 'A kill only counts once you pick up the tag it leaves. Grab your own team\'s tags to deny them. First to 45.' },
   gungame:{ name: 'Gun Game', short: 'Gun Game', teams: 0, goal: LADDER.length, time: 480, size: 10, ladder: 1, desc: `Every kill hands you the next of ${LADDER.length} weapons. The last one is a knife.` },
   snipers:{ name: 'Snipers Only', short: 'Snipers', teams: 1, goal: 35, time: 360, size: 10, only: ['longbow', 'striker', null], desc: 'Bolt-action rifles and steady hands. First to 35.' },

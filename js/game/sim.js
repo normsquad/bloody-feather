@@ -1,6 +1,7 @@
 // The match itself: shooting, damage, abilities, scoring and rounds. No graphics, sound or DOM in here.
 // Every client simulates the actors it owns (its player, plus the bots if it is the host) and hears about the rest
 // through js/net/net.js, so offline and online play run the same code.
+import { tune, gunStats } from '../data/mods.js';
 import { Panes } from './panes.js';
 import { step, moveState, MV } from './movement.js';
 import { WEAPONS, falloff, LADDER } from '../data/weapons.js';
@@ -38,16 +39,16 @@ export class Sim {
     this.actors.set(a.id, a); this.equip(a, o.load); return a;
   }
   remove(id) { const a = this.actors.get(id); if (!a) return; if (a.flag >= 0) this._dropFlag(a); this.actors.delete(id); this.ev.push({ t: 'left', a }); }
-  /** load: { guns:[primary, secondary, melee], skins:{gun: skin}, abil:[3], pass:[2], leth } */
+  /** load: { guns:[primary, secondary, melee], skins:{gun: skin}, mods:{gun: parts}, abil:[3], pass:[2], leth } */
   equip(a, load) {
     if (this.rules && this.rules.equip && this.rules.equip(a)) return; a.load = load; const p = new Set(load.pass || []), only = this.mode.only;
     a.mods = { speed: p.has('runner') ? 1.08 : 1, slide: p.has('greased') ? 1.25 : 1, jumps: p.has('feather') ? 1 : 0, reload: p.has('quick') ? 1 / 1.3 : 1, regen: p.has('regen') ? 2 : 1, cd: p.has('charge') ? 0.75 : 1, crit: p.has('deadeye') ? 0.20 : 0.10, vamp: p.has('vampire') ? 0.15 : 0, scav: p.has('scavenge'), blast: p.has('blast'), magnet: p.has('magnet') ? 3 : 1 };
     a.max = HP + (p.has('tank') ? 40 : 0); let g = load.guns.slice(); if (only) g = g.map((k, i) => only[i] || k); if (this.mode.ladder) g = [LADDER[Math.min(a.rung, LADDER.length - 1)], null, 'knife'];
-    a.guns = g.map(id => id && { id, mag: WEAPONS[id].mag || 0, res: WEAPONS[id].reserve || 0, skin: (load.skins || {})[id] || 'stock' }); a.slot = a.guns[0] ? 0 : 2; a.reload = null; a.swap = 0;
+    a.guns = g.map(id => { if (!id) return id; const mods = this.mode.ladder ? '' : (load.mods || {})[id] || '', w = tune(id, mods); return { id, mag: w.mag || 0, res: w.reserve || 0, skin: (load.skins || {})[id] || 'stock', mods }; }); a.slot = a.guns[0] ? 0 : 2; a.reload = null; a.swap = 0;
     const l = LETHALS[load.leth] || LETHALS.frag; a.leth = this.mode.ladder || only ? null : { id: l.id, n: l.n, max: l.n };
   }
   gun(a) { return a.guns[a.slot]; }
-  wpn(a) { const g = a.guns[a.slot]; return g ? WEAPONS[g.id] : WEAPONS.knife; }
+  wpn(a) { return gunStats(a.guns[a.slot]); }
   foes(a, b) { return a !== b && (this.mode.teams ? a.team !== b.team : true); }
 
   // ------------------------------------------------------------------ rounds
@@ -133,9 +134,9 @@ export class Sim {
     if (a.swap > 0 || a.melee || a.reload || this.time < a.next) { if (a.swap > 0 || a.melee || a.reload) a.left = 0; return; } if (w.spin && a.spin < 1) return; const pull = w.auto ? i.fire : a.left > 0 && g.mag > 0 || i.fireP || a.fireBuf > this.time; if (i.fireP && !w.auto) a.fireBuf = this.time + 0.16;
     if (pull) { if (g.mag > 0) { a.fireBuf = 0; this.shoot(a, g, w, rate); if (w.burst) { a.left = (a.left > 0 ? a.left : w.burst) - 1; if (a.left <= 0 || g.mag <= 0) { a.left = 0; a.next += w.gap / rate; } } } else if (i.fireP) { a.next = this.time + 0.2; this.ev.push({ t: 'dry', a }); } }
   }
-  startReload(a) { const g = this.gun(a), w = WEAPONS[g.id], empty = g.mag === 0; a.reload = { t: 0, d: w.reload[empty ? 1 : 0] * a.mods.reload, empty, start: this.time }; this.ev.push({ t: 'reload', a, empty }); this.net.push(['r', a.id, empty ? 1 : 0]); }
+  startReload(a) { const g = this.gun(a), w = gunStats(g), empty = g.mag === 0; a.reload = { t: 0, d: w.reload[empty ? 1 : 0] * a.mods.reload, empty, start: this.time }; this.ev.push({ t: 'reload', a, empty }); this.net.push(['r', a.id, empty ? 1 : 0]); }
   /** Pick up a weapon somebody dropped: it takes the place of the one in the same slot. Returns what was swapped out. */
-  pickup(a, id, skin) { const w = WEAPONS[id], s = w.slot, old = a.guns[s]; if (old && old.id === id && old.skin === skin) { old.res = Math.min(w.reserve, old.res + w.mag * 2); this.ev.push({ t: 'ammo', a }); return null; } a.guns[s] = { id, mag: w.mag || 0, res: Math.round((w.reserve || 0) * .6), skin }; a.slot = s === a.slot ? -1 : a.slot; this.swapTo(a, s); return old; }
+  pickup(a, id, skin, mods = '') { const w = tune(id, mods), s = w.slot, old = a.guns[s]; if (old && old.id === id && old.skin === skin && (old.mods || '') === mods) { old.res = Math.min(w.reserve, old.res + w.mag * 2); this.ev.push({ t: 'ammo', a }); return null; } a.guns[s] = { id, mag: w.mag || 0, res: Math.round((w.reserve || 0) * .6), skin, mods }; a.slot = s === a.slot ? -1 : a.slot; this.swapTo(a, s); return old; }
   swapTo(a, s) { a.slot = s; a.swap = 0.38; a.reload = null; a.shots = 0; a.next = Math.max(a.next, this.time + 0.1); this.ev.push({ t: 'swap', a }); }
   spreadOf(a, w) { const v = Math.hypot(a.vx, a.vz); let s = w.spread[0] * (1 + Math.min(1, v / 9) * 0.35 + (a.ground ? 0 : 0.5)) + a.bloom * 0.34 * w.spread[0] * 0.4; s += (w.spread[1] * (1 + v / 9 * 0.5) + a.bloom * 0.05 - s) * a.ads ** 1.5; return s; }
   shoot(a, g, w, rate) {
@@ -194,7 +195,7 @@ export class Sim {
     if (!v.alive) return; v.alive = false; v.hp = 0; v.deadT = 0; v.deaths++; v.reload = null; v.melee = null; v.hook = null; v.emote = null; const lost = v.streak; v.streak = 0; if (v.flag >= 0) this._dropFlag(v);
     const self = !a || a === v; if (!self) {
       a.kills++; a.streak++; a.best = Math.max(a.best, a.streak); a.lastKill = this.time; if (this.mode.tags) this._tagDrop(v, a); else if (this.mode.teams && !this.mode.flags && !this.rules && this.host) this.score[a.team]++;
-      if (a.mine) { const g = this.gun(a), W = g && WEAPONS[g.id]; if (g && a.mods.scav && W.mag) g.mag = Math.min(W.mag, g.mag + Math.ceil(W.mag / 2)); if (g && W.mag) g.res = Math.min(W.reserve, g.res + Math.ceil(W.mag * 0.6)); a.hp = Math.min(a.max, a.hp + 25); if (a.mods.blast && !(f & 8)) this.blast(v.x, v.y + 1, v.z, 4.2, 70, a, 'blast', v); }
+      if (a.mine) { const g = this.gun(a), W = g && gunStats(g); if (g && a.mods.scav && W.mag) g.mag = Math.min(W.mag, g.mag + Math.ceil(W.mag / 2)); if (g && W.mag) g.res = Math.min(W.reserve, g.res + Math.ceil(W.mag * 0.6)); a.hp = Math.min(a.max, a.hp + 25); if (a.mods.blast && !(f & 8)) this.blast(v.x, v.y + 1, v.z, 4.2, 70, a, 'blast', v); }
       if (this.mode.ladder && this.modeId === 'gungame') { const last = a.rung >= LADDER.length - 1; if (!last || w === 'knife') { a.rung++; if (a.mine && a.rung < LADDER.length) { const s = LADDER[a.rung]; a.guns = [{ id: s, mag: WEAPONS[s].mag || 0, res: WEAPONS[s].reserve || 0, skin: (a.load.skins || {})[s] || 'stock' }, null, { id: 'knife', mag: 0, res: 0, skin: (a.load.skins || {}).knife || 'stock' }]; a.slot = 0; a.swap = 0.38; a.reload = null; this.ev.push({ t: 'rung', a }); } } }
     }
     const h = as != null ? this.actors.get(as) : null; if (h) h.assists++; const first = !this.first && !self; if (first) this.first = true;
@@ -257,7 +258,7 @@ export class Sim {
   // ------------------------------------------------------------------ news from other players
   apply(m) {
     const [k, id] = m, a = this.actors.get(id); switch (k) {
-      case 's': if (a && a.alive) { const g = a.guns[m[2]]; if (g) this._rays(a, g, WEAPONS[g.id], m[3], m[4], m[5] / 100, m[6], false); } break;
+      case 's': if (a && a.alive) { const g = a.guns[m[2]]; if (g) this._rays(a, g, gunStats(g), m[3], m[4], m[5] / 100, m[6], false); } break;
       case 'v': if (this.haz && !this.host) this.haz.begin(m[2]); break;
       case 'h': { const v = this.actors.get(m[2]); if (a && v && v.mine) { if (m[3] > 0 && m[3] <= 650) this._take(v, m[3], a, { w: m[5], kx: m[6], ky: m[7], kz: m[8] }, m[4]); } else if (v) this.ev.push({ t: 'hit', by: a, on: v, dmg: m[3], w: m[5], head: !!(m[4] & 1), crit: !!(m[4] & 2), x: v.x, y: v.y + 1.4, z: v.z }); break; }
       case 'k': { const v = this.actors.get(m[2]); if (v) this.die(v, a || null, m[3], m[4], m[5]); break; }

@@ -11,6 +11,10 @@ export const TITLES = Object.fromEntries([
   ...T('shop', 'epic', [['neon', 'Flashy', 'The good kind of bad neighbourhood.', 50000], ['petal', 'Elegant', 'Quiet. Pretty. Extremely dangerous.', 50000], ['rad', 'Hazardous', 'Three point six. Not great.', 50000]]),
   ...T('shop', 'legendary', [['orbit', 'Weightless', 'Ground control has stopped calling.', 120000], ['halo', 'Angelic', 'And happy to mention it.', 120000]]),
   ...T('shop', 'mythic', [['hell', 'Demonic', 'Even the fire looks nervous.', 280000]]),
+  ...T('gem', 'rare', [['g_amber', 'Ancient', 'Older than the tree it dripped out of.']]),
+  ...T('gem', 'epic', [['g_geode', 'Hypnotic', 'You were going to say something. It is gone now.'], ['g_rune', 'Fabled', 'They will sing about this one. Badly.'], ['g_block', 'Unbeatable', 'New high score. Please enter your initials.']]),
+  ...T('gem', 'legendary', [['g_ruby', 'Bloodthirsty', 'It has had some. It would like more.'], ['g_opal', 'Dazzling', 'Best worn around people who are aiming at you.']]),
+  ...T('gem', 'mythic', [['g_diamond', 'Flawless', 'Not one scratch. Not one witness.']]),
   ...T('pass', 'rare', [['rat', 'Sneaky', 'Knows every plank by name.'], ['tape', 'Forbidden', 'Do not cross. Do not even look.']]),
   ...T('pass', 'epic', [['poet', 'Poetic', 'Writes between barrages.'], ['iron', 'Relentless', 'Heavy showers from the east.'], ['paint', 'Fearless', 'Put on in the dark, by hand.']]),
   ...T('pass', 'legendary', [['drums', 'Fearsome', 'You feel them before you hear them.'], ['blood', 'Bloody', 'Season one. Somebody had to start it.']]),
@@ -19,9 +23,9 @@ export const TITLES = Object.fromEntries([
 ]);
 export const TITLE_IDS = Object.keys(TITLES), CRATE_TITLES = TITLE_IDS.filter(k => TITLES[k].from === 'crate'), SHOP_TITLES = TITLE_IDS.filter(k => TITLES[k].from === 'shop');
 // how many extra layers of texture a title has
-for (const k of 'fresh meat paper chalk mud fried scan sky melt prism neon rat poet blood crown rk_bronze rk_silver rk_gold rk_apex rk_diamond'.split(' ')) TITLES[k].x = 1;
-for (const k of 'rusty frost sand storm rich hell paint'.split(' ')) TITLES[k].x = 2;
+for (const k of 'fresh meat paper chalk mud fried scan sky melt prism neon rat poet blood crown rk_bronze rk_silver rk_gold rk_apex rk_diamond g_amber g_block g_rune'.split(' ')) TITLES[k].x = 1;
+for (const k of 'rusty frost sand storm rich hell paint g_geode g_ruby g_opal g_diamond'.split(' ')) TITLES[k].x = 2;
 /** What stands next to a bot's name: [title, badge, rank step]. feats: all badge ids. */
 export function randomTag(r, feats, step = -1) { const L = TITLE_IDS.filter(k => TITLES[k].from !== 'rank' && TITLES[k].rarity !== 'mythic'); return [r() < .6 ? L[Math.floor(r() * L.length)] : '', r() < .75 ? feats[Math.floor(r() * feats.length)] : '', step]; }
 /** Where a title comes from, in words. */
-export const titleHow = k => ({ start: 'Yours from the start', crate: 'Title Crate', shop: 'Shop Exclusive', pass: 'Battle pass', rank: 'Ranked reward' })[TITLES[k].from];
+export const titleHow = k => ({ start: 'Yours from the start', crate: 'Title Crate', shop: 'Shop Exclusive', pass: 'Battle pass', rank: 'Ranked reward', gem: 'Gem bundle only' })[TITLES[k].from];

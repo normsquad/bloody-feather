@@ -97,6 +97,8 @@ export class Legion {
       case 'lead': s.play(e.team === (me ? me.team : 0) ? 'alarm' : 'capture', { v: .6 }); s.play('warhorn', { v: .5, r: .8 }); break;
     } return true;
   }
+  /** Nothing on the ground but sand. */
+  wipe() { this.stuck.length = this.falls.length = this.bombs.length = this.wounds.length = 0; this.si = 0; this.pits = 0; this.pp.array.fill(0); this.pp.needsUpdate = true; }
   /** A red haze that hangs in the air for a moment. */
   _mist(x, y, z, dx, dz, k) { const fx = this.v.fx, n = fx.q > 1 ? 4 : fx.q ? 2 : 1; for (let i = 0; i < n; i++) fx.add({ x: x + rnd() * .2, y: y + rnd() * .2, z: z + rnd() * .2, vx: dx * (1 + R() * 3) + rnd() * 1.5, vy: .5 + R() * 1.2, vz: dz * (1 + R() * 3) + rnd() * 1.5, drag: 3, g: 1.6, life: .45 + R() * .5, s0: .12 * k, s1: (.55 + R() * .5) * k, ease: 1, r: .36, G: .008, b: .006, type: S.SMOKE, a: .55, fade: 2, spin: rnd() * 2 }); }
   /** A hit that runs down onto the sand: about every third one leaves a patch. */

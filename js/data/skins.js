@@ -102,13 +102,21 @@ export const SKINS = {
   ra1:      { name: 'Zenith I', rarity: 'mythic', price: 0, tint: '#ffd060', rank: 22, desc: 'Black, gold and very far up.' },
   ra2:      { name: 'Zenith II', rarity: 'mythic', price: 0, tint: '#ffd060', rank: 23, desc: 'The crown is on fire. It is meant to be.' },
   ra3:      { name: 'Zenith III', rarity: 'mythic', price: 0, tint: '#ffd060', rank: 24, desc: 'There is nothing left to climb. It is climbing anyway.' },
+  // the gem vault: each comes in one bundle and nowhere else, and fits every weapon
+  ruby:     { name: 'Ruby Heart', rarity: 'legendary', price: 0, tint: '#ff2040', gem: 1, desc: 'Put your ear to it. That is not yours beating.' },
+  geode:    { name: 'Cracked Open', rarity: 'epic', price: 0, tint: '#a050ff', gem: 1, desc: 'Rock on the outside. Riches on the inside. Like a good crate.' },
+  amber:    { name: 'Trapped in Amber', rarity: 'rare', price: 0, tint: '#ff9a20', gem: 1, desc: 'The ants had plans too.' },
+  diamond:  { name: 'Flawless Cut', rarity: 'mythic', price: 0, tint: '#d8f0ff', gem: 1, desc: 'Nine hundred stones. All of them real. All of them loaded.' },
+  runes:    { name: 'Runebound', rarity: 'epic', price: 0, tint: '#4ac8ff', gem: 1, desc: 'Read it out loud and something reads you back.' },
+  blocks:   { name: 'Last Line', rarity: 'epic', price: 0, tint: '#20e070', gem: 1, desc: 'The long one never comes when you need it.' },
+  opal:     { name: 'Opal Fire', rarity: 'legendary', price: 0, tint: '#7ae0d0', gem: 1, desc: 'Every colour there is, and none of them hold still.' },
 };
 export const SKIN_IDS = Object.keys(SKINS);
 /** Finishes that crates and trade-ups can produce, and the ones only the shop sells. */
-export const LOOT_SKINS = SKIN_IDS.filter(k => k !== 'stock' && !SKINS[k].pass && !SKINS[k].shop && !SKINS[k].rank);
+export const LOOT_SKINS = SKIN_IDS.filter(k => k !== 'stock' && !SKINS[k].pass && !SKINS[k].shop && !SKINS[k].rank && !SKINS[k].gem);
 export const SHOP_SKINS = SKIN_IDS.filter(k => SKINS[k].shop), RANK_SKINS = SKIN_IDS.filter(k => SKINS[k].rank);
 /** Finishes that fit every weapon once you own them. */
-export const isFin = s => !!(SKINS[s] && (SKINS[s].shop || SKINS[s].rank));
+export const isFin = s => !!(SKINS[s] && (SKINS[s].shop || SKINS[s].rank || SKINS[s].gem));
 for (const id of SKIN_IDS) SKINS[id].id = id;
 /** Bought with coins or diamonds earned in play. Odds are printed on the crate before you open it. */
 export const CASES = {

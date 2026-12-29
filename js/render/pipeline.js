@@ -146,7 +146,7 @@ void main(){ vec2 c = vUv - 0.5; float asp = uK.x; vec3 h; if (uF2.y > 0.001) { 
   }
   /** Draw a small scene straight onto the screen: x, y (from the bottom), w and h in pixels of the canvas. */
   show(scene, cam, x, y, w, h, clear) {
-    if (this.lost) return; const r = this.r; let t = this.pv; if (!t || t.width !== w || t.height !== h) { if (t) t.dispose(); t = this.pv = new THREE.WebGLRenderTarget(w, h, { samples: 4, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }); }
+    if (this.lost) return; const r = this.r, K = this.pvs || (this.pvs = new Map()), k = w * 8192 + h; let t = K.get(k); if (t) K.delete(k); else { t = new THREE.WebGLRenderTarget(w, h, { samples: 4, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }); if (K.size > 1) { const [a, b] = K.entries().next().value; b.dispose(); K.delete(a); } } K.set(k, t);
     this._studio(cam, w / h, () => { r.setRenderTarget(t); r.setClearColor(0x000000, 0); r.clear(true, true, false); r.render(scene, cam); }); r.setRenderTarget(null); if (clear) r.clear(true, true, false); r.setViewport(x, y, w, h); this.mPaste.uniforms.uT.value = t.texture; this._pass(this.mPaste, null); r.setViewport(0, 0, this.W, this.H); this.dirty = false;
   }
   /** Give the canvas the size of the panel it is shown in. */

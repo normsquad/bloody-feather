@@ -1,6 +1,7 @@
 // Naval Warfare: six ships on a storm, ten birds and a captain's chair on each. While your ship floats you come back in its
 // cabin; once it is gone you swim, climb aboard somebody else's, and that life is your last.
 // Everything on a ship moves in the ship's own frame: birds walk a level deck that is then carried over the waves.
+import { gunStats } from '../data/mods.js';
 import { step as walk, MV } from './movement.js';
 import { WEAPONS } from '../data/weapons.js';
 import { botLoadout } from './bots.js';
@@ -158,7 +159,7 @@ export class Fleet {
   }
   step(dt) {
     // nobody runs dry at sea: the bag never empties, only the magazine
-    for (const a of this.s.actors.values()) if (a.human && a.alive) for (const g of a.guns) { const w = g && WEAPONS[g.id]; if (w && w.mag) g.res = w.reserve || w.mag; }
+    for (const a of this.s.actors.values()) if (a.human && a.alive) for (const g of a.guns) { const w = g && gunStats(g); if (w && w.mag) g.res = w.reserve || w.mag; }
     this._balls(dt); if (!this.s.host) return; for (const S of this.ships) if (S.state > 0) { S.crewT -= dt; if (S.crewT <= 0) { S.crewT = .7; this._muster(S); } } }
   check() { const s = this.s, L = [0, 1, 2, 3, 4, 5].filter(t => this.alive(t)); if (L.length <= 1) { this.how = 'last'; s.end(L.length ? L[0] : -1); } else if (s.left <= 0) { this.how = 'time'; const q = this.ships.slice().sort((a, b) => (b.state > 0 ? b.hp : 0) - (a.state > 0 ? a.hp : 0) || s.score[b.i] - s.score[a.i]); s.end(q[0].i); } }
 

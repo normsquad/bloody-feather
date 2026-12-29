@@ -43,6 +43,7 @@ const T = {
   'Day Job':        ['#d0a878', 'Nine to five, then the other thing.', '', '', '', ''],
   'Beach Day':      ['#3ac8d8', 'Sun, sand and suppressing fire.', 'soap reef', '', '', ''],
   'Ranked':         ['#ffd060', 'Never sold, never dropped. Only climbed to.', 'rb1 rb2 rb3 rs1 rs2 rs3 rg1 rg2 rg3 rp1 rp2 rp3 rd1 rd2 rd3 ro1 ro2 ro3 rw1 rw2 rw3 ra1 ra2 ra3', '', '', ''],
+  'Gem Vault':      ['#ff4ad0', 'One bundle each, once each. Never seen again.', 'ruby geode amber diamond runes blocks opal', '', '', ''],
   'Lost Contact':    ['#7a5cff', 'The last message was mostly screaming.', 'nebula nova horizon glitch dna', '', 'vortex', ''],
 };
 const w = s => s ? s.split(' ') : [];

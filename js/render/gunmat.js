@@ -43,6 +43,8 @@ void main(){
   else if (z == 11) { vec2 u = vec2(-p.z*30.0, atan(p.y, p.x)*0.6366*2.0); float d1 = abs(fract(u.x + u.y*0.5) - 0.5), d2 = abs(fract(u.x - u.y*0.5) - 0.5), wr = smoothstep(0.17, 0.20, min(d1, d2)); m.alb = mix(vec3(0.20,0.17,0.11), vec3(0.030,0.032,0.028), wr)*(0.7 + 0.5*vnoise(p*vec3(900.0,900.0,300.0))); m.rough = 0.85; h = wr*0.0010; k = 0.0; worn = false; }
   else if (z == 12) { m.alb = vec3(0.008); m.rough = 0.9; k = 0.0; worn = false; }
   else if (z == 13) { m.alb = vec3(1.0,0.72,0.28); m.metal = 1.0; m.rough = 0.22 + 0.12*mid; k = 0.0; }
+  else if (z == 14) { m.alb = vec3(0.9); m.emi = vec3(1.0,0.96,0.86)*7.0; k = 0.0; worn = false; }
+  else if (z == 15) { m.alb = vec3(0.80,0.77,0.68)*(0.88 + 0.16*mid); m.rough = 0.38; k = 0.0; worn = false; }
   #ifdef SKINNED
   if (k > 0.0) { float hs = h; h = 0.0; m = Mat(vec3(0.5), 0.5, 0.0, 1.0, vec3(0.0), n); skin(m, h, p, n, q, e, tU, tV, t, k); if (z == 1) { m.alb *= 0.55; m.emi *= 0.8; h = h*0.7 + hs; } }
   #else

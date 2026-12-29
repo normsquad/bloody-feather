@@ -21,7 +21,7 @@ export const stepWords = rp => { const q = rankOf(rp); return q.i === TOP && q.p
 
 export function ranked(m, x, o = {}) {
   const P = x.prof, el = h('div.pb.w-rank'), me = h('div.rkme'), pick = h('div.rkm'), left = h('small'), road = h('div.rkroad'), here = h('span'); let mode = o.mode || (x.ranked && x.ranked.mode) || 'tdm', slot = 0, drew = -1; el.append(h('div.rks', me, h('h3', 'Play for rank'), pick, left, here), road);
-  const self = { el, title: 'Ranked', page: 1, sub: 'Against bots of your own rank', foot: [h('button.deploy.sm', { type: 'button', onclick: () => { x.act.ranked(mode); m.close(true); x.act.spawn(); } }, h('b', 'PLAY RANKED'))],
+  const self = { el, title: 'Ranked', page: 1, sub: 'Alone or with your friends, against bots of your own rank', foot: [h('button.deploy.sm', { type: 'button', onclick: () => { const L = x.acct && x.acct.lobby; x.act.ranked(mode); m.close(true); if (!L) x.act.spawn(); } }, h('b', x.acct && x.acct.lobby ? 'PICK FOR THE LOBBY' : 'PLAY RANKED'))],
     tick() { const n = Date.now(), s = Math.floor(n / SHIFT); set(left, `New arenas in ${mmss((SHIFT - n % SHIFT) / 1000)}`); if (s !== slot) { slot = s; self.modes(); } set(here, `The bots play at ${RANKS[rankOf(P.d.rp).r].name} level`); },
     modes() { fill(pick, ...RANKED.map(id => { const M = MODES[id], A = MAPS[rankMap(id)]; return h('button.rkb', { type: 'button', class: mode === id ? 'on' : '', style: { '--shot': shot(A.id) }, onclick: () => { mode = id; m.snd('ui'); self.modes(); } }, h('i.sy', { html: sym(PIC[id]) }), h('span', h('b', M.name), h('small', A.name))); })); },
     refresh() {

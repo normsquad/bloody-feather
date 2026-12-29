@@ -29,7 +29,7 @@ class Peer {
   }
 }
 
-const SOLO = 'You and bots. Host a lobby to play with friends';
+const SOLO = 'You and bots. Invite friends to play together';
 export class Online {
   /** o: { prof, stage, ses, toast } */
   constructor(o) {
@@ -76,13 +76,13 @@ export class Online {
   /** Play another mode or map. Resolves to false when this room's host decides that. */
   async mode(id, map, ranked) {
     const rk = ranked ? rankOf(this.o.prof.d.rp).r : -1, s = this.ses, M = MODES[id], stage = this.o.stage, big = !!(M.air || M.big); map = M.map || (MAPS[map] ? map : this.map); if (M.maps && !M.maps.includes(map)) map = M.maps[0]; if (this.code && this.on && !big && !this.big) {
-      if (this.state !== 'host') { this.o.toast('The room\'s host picks the mode', null, 'people', 'Leave the room to play something else.'); return false; } this.modeId = id; this.map = map; if (stage.id === map) s.nextRound(id); else await s.travel(map, id, () => { this.mid = ''; this._host(); }); this._lobby(); return true; }
+      if (this.state !== 'host') { this.o.toast('The room\'s host picks the mode', null, 'people', 'Leave the match to play something else.'); return false; } this.modeId = id; this.map = map; if (stage.id === map) s.nextRound(id); else await s.travel(map, id, () => { this.mid = ''; this._host(); }); this._lobby(); return true; }
     if (id === this.modeId && map === this.map && rk === this.tier && stage.id === map && (big || id === s.modeId)) return true; this.modeId = id; this.map = map; this.tier = rk; this._solo(); s.ranked = rk >= 0; if (this.room) { this.tk++; this.room.leave(); this.room = null; this.state = 'off'; } await s.travel(map, id); this.go(); return true;
   }
   async private(code) { const s = this.ses; if (code === this.code) return; this.code = code; this.mates = false; this.tier = -1; this.ses.ranked = false; if (this.big) { this.go(); return; } const guest = !s.sim.host; this._solo(); if (guest || !code && (s.modeId !== this.modeId || this.o.stage.id !== this.map)) await s.travel(this.map, this.modeId); this.go(); }
   /** A lobby starts: everybody goes to the same mode and map first and meets in the lobby's own room. */
-  async party(code, id, map, split) {
-    const M = MODES[id], s = this.ses; if (!M || M.air) return false; map = M.map || (MAPS[map] ? map : this.map); if (M.maps && !M.maps.includes(map)) map = M.maps[0]; this.tk++; if (this.room) { this.room.leave(); this.room = null; } this.state = 'off'; this.code = code; this.mates = !split; this.tier = -1; s.ranked = false; this._solo(); this.modeId = id; this.map = map; if (this.o.stage.id !== map || s.modeId !== id) await s.travel(map, id); await this.go(); return this.code === code;
+  async party(code, id, map, split, rk) {
+    const M = MODES[id], s = this.ses; if (!M || M.air) return false; map = M.map || (MAPS[map] ? map : this.map); if (M.maps && !M.maps.includes(map)) map = M.maps[0]; this.tk++; if (this.room) { this.room.leave(); this.room = null; } this.state = 'off'; this.code = code; this.mates = !split; const was = s.ranked; this.tier = rk ? rankOf(this.o.prof.d.rp).r : -1; s.ranked = !!rk; this._solo(); this.modeId = id; this.map = map; if (this.o.stage.id !== map || s.modeId !== id || rk || was) await s.travel(map, id); await this.go(); return this.code === code;
   }
   /** The team for somebody new. Friends from a lobby stay together while there is room, unless they chose to play against each other. */
   side(s, m) { if (this.code && this.mates && m.mode.teams && !(m.rules && m.rules.seat)) { let n = 0; for (const a of m.actors.values()) if (a.human && a.team === s.me.team) n++; if (n < m.mode.size / 2) return s.me.team; } return s.seat(); }
@@ -198,7 +198,7 @@ export class Online {
     const g = !!(f & F.GROUND), sl = !!(f & F.SLIDE), wet = !!(f & F.WET), E = m.ev; if (sl && !a.sliding) E.push({ t: 'move', k: 'slide', a }); else if (!sl && a.sliding) E.push({ t: 'move', k: 'slideEnd', a }); if (!g && a.ground && v[1] > 2.5) E.push({ t: 'move', k: 'jump', a }); if (g && !a.ground && a.airT > .14) E.push({ t: 'move', k: 'land', a }); a.ground = g; a.sliding = sl; a.sprint = !!(f & F.SPRINT); if (wet !== a.wet) { a.wet = wet; E.push({ t: 'splash', a }); } if (L.big) { if (m.rules && m.rules.post) m.rules.post(a, sh ? sh.i : -1, c.st, lx, ly, lz); if (c.chute) { if (!a.hang) a.hang = { open: 1, t: 0, net: 1 }; } else a.hang = null; }
     a.h = sl ? MV.HS : MV.H; a.eye = damp(a.eye, (sl ? MV.EYES : MV.EYE) + (a.mount ? .98 : 0), 15, dt); a.step = 0; a.airT = g ? 0 : a.airT + dt; if (g && !sl) a.dist += Math.hypot(a.vx, a.vz) * dt; a.ads = clamp(a.ads + (f & F.ADS ? 1 : -1) * dt / .2, 0, 1); a.shield = f & F.SHIELD ? Math.max(a.shield, .12) : 0; a.tonic = f & F.TONIC ? Math.max(a.tonic, .12) : 0; a.ghost = f & F.GHOST ? Math.max(a.ghost, .12) : 0;
     if (a.hook && a.hook.t > .15 && (g || Math.hypot(a.hook.x - a.x, a.hook.y - a.y - 1.2, a.hook.z - a.z) < 2.3)) a.hook = null; a.matT = (a.matT || 0) - dt; if (a.matT <= 0) { a.matT = .3; const h = m.W.bvh.ray(a.x, a.y + .3, a.z, 0, -1, 0, 1.2); if (h) a.mat = h.mat; }
-    const G = m.gun(a); if (!G || G.id !== c.gun || G.skin !== c.skin) { const w = WEAPONS[c.gun]; a.guns[w.slot] = { id: c.gun, mag: w.mag || 0, res: w.reserve || 0, skin: c.skin }; if (G && G.id !== c.gun) { a.swap = .38; a.reload = null; } a.slot = w.slot; } const hp = L.big ? Math.max(1, Math.ceil(L.q * a.max)) : L.hp; a.hp = now - (a.hitAt || -1e9) < 350 ? Math.min(a.hp, hp) : hp;
+    const G = m.gun(a); if (!G || G.id !== c.gun || G.skin !== c.skin) { const w = WEAPONS[c.gun]; a.guns[w.slot] = { id: c.gun, mag: w.mag || 0, res: w.reserve || 0, skin: c.skin, mods: m.mode.ladder ? '' : ((a.load || {}).mods || {})[c.gun] || '' }; if (G && G.id !== c.gun) { a.swap = .38; a.reload = null; } a.slot = w.slot; } const hp = L.big ? Math.max(1, Math.ceil(L.q * a.max)) : L.hp; a.hp = now - (a.hitAt || -1e9) < 350 ? Math.min(a.hp, hp) : hp;
     if (a.nS === undefined) a.nS = c.n; const M = L.big ? 4 : 1000, d = (c.n - a.nS + M) % M; if (d && d < 500) a.nq = Math.min(6, (a.nq || 0) + d); a.nS = c.n; if (a.nq > 0 && m.time >= (a.nR || 0)) { a.nq--; const w = m.wpn(a), gn = m.gun(a); if (gn && w.melee && L.big) { if (!a.melee) { a.melee = { t: 0, d: 60 / w.rpm, id: w.id, quick: false, hit: true, n: (a.swingN = (a.swingN || 0) + 1) }; m.ev.push({ t: 'swing', a, id: w.id }); } a.nR = m.time + .2; } else if (gn && !w.melee) { m._rays(a, gn, w, a.yaw, a.pitch, a.ads > .5 ? w.spread[1] : w.spread[0] * .8, (Math.random() * 1e6) | 0, false); a.nR = m.time + 60 / w.rpm * (a.nq > 2 ? .5 : .9); } }
   }
   _at(L, m) { const S = L.big && L.k > 0 && L.k < 7 && m.ships ? m.ships[L.k - 1] : null; if (!S) return { x: L.x, y: L.y, z: L.z, yaw: L.yaw }; const o = S.at.out(L.x, L.y, L.z, {}); return { x: o.x, y: o.y, z: o.z, yaw: L.yaw + S.at.yaw }; }

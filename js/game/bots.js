@@ -1,4 +1,5 @@
 // Bot players. They press the same buttons a person would: this file only fills in actor.in, yaw and pitch.
+import { benches, randomMods } from '../data/mods.js';
 import { WEAPONS, GUN_IDS, LADDER } from '../data/weapons.js';
 import { BOT_LEVELS, botLevel, BOT_NAMES } from '../data/modes.js';
 import { ABILITY_IDS, PASSIVE_IDS } from '../data/abilities.js';
@@ -14,11 +15,11 @@ const d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 const BY = [0, 1, 2].map(k => GUN_IDS.filter(g => WEAPONS[g].slot === k)), COMMON = GUN_IDS.filter(g => ['Assault Rifle', 'SMG'].includes(WEAPONS[g].cls)), LOUD = SKIN_IDS.filter(k => k !== 'stock');
 /** What the bots of one match may wear: a fresh mix every match, small enough that nobody waits for it. */
-export function wardrobe(r, looks = 26, skins = 14) { const L = new Map(); for (let i = 0; i < 400 && L.size < looks; i++) { const l = randomLook(r); L.set(l.join(), l); } return { looks: [...L.values()], skins: r.shuffle(LOUD.slice()).slice(0, skins) }; }
+export function wardrobe(r, looks = 26, skins = 14) { const L = new Map(); for (let i = 0; i < 400 && L.size < looks; i++) { const l = randomLook(r); L.set(l.join(), l); } return { looks: [...L.values()], skins: r.shuffle(LOUD.slice()).slice(0, skins), bench: benches(r) }; }
 /** A random but sensible set of gear for a bot. Every gun a bot can end up holding gets its own random skin. */
 export function botLoadout(r, W = null) {
   const prim = r() < .5 ? r.pick(COMMON) : r.pick(BY[0]), sec = r.pick(BY[1]), mel = r() < .4 ? 'knife' : r.pick(BY[2]), skins = {}, ab = r.shuffle(ABILITY_IDS.slice()), pa = r.shuffle(PASSIVE_IDS.slice());
-  for (const g of new Set([prim, sec, mel, 'longbow', 'striker', 'knife', ...LADDER])) skins[g] = r.pick(W ? W.skins : LOUD); return { guns: [prim, sec, mel], skins, abil: ab.slice(0, 3), pass: pa.slice(0, 2), leth: r.pick(LETHAL_IDS) };
+  for (const g of new Set([prim, sec, mel, 'longbow', 'striker', 'knife', ...LADDER])) skins[g] = r.pick(W ? W.skins : LOUD); const mods = {}; for (const g of new Set([prim, sec, 'longbow', 'striker'])) { const k = W && W.bench ? W.bench[g] && r.pick(W.bench[g]) : randomMods(r, g); if (k) mods[g] = k; } return { guns: [prim, sec, mel], skins, mods, abil: ab.slice(0, 3), pass: pa.slice(0, 2), leth: r.pick(LETHAL_IDS) };
 }
 export function botName(r, used) { const f = BOT_NAMES.filter(n => !used.has(n)); return f.length ? r.pick(f) : 'Bot' + r.int(100, 999); }
 

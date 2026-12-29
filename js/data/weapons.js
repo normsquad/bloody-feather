@@ -72,8 +72,8 @@ export const LADDER = ['magpie', 'warden', 'breacher', 'osprey', 'ratcatcher', '
 /** Damage after distance falloff. */
 export function falloff(w, d) { const f = w.fall; if (!f || d <= f[0]) return 1; return d >= f[1] ? f[2] : 1 + (f[2] - 1) * (d - f[0]) / (f[1] - f[0]); }
 /** 0..1 bars for the loadout screen. */
-export function statBars(id) {
-  const w = WEAPONS[id]; const k = (v, a, b) => Math.max(0.05, Math.min(1, (v - a) / (b - a)));
+export function statBars(id, w = WEAPONS[id]) {
+  const k = (v, a, b) => Math.max(0.05, Math.min(1, (v - a) / (b - a)));
   if (w.melee) return { Damage: k(w.dmg, 0, 160), 'Swing speed': k(w.rpm, 40, 140), Reach: k(w.reach, 1.5, 3.6), Mobility: k(w.move, 0.8, 1.14) };
-  return { Damage: k(w.dmg * (w.pellets || 1), 0, 200), 'Fire rate': k(w.rpm, 20, 1300), Accuracy: k(6 - w.spread[0] - w.kick[0], -5, 4.8), Range: k(w.fall[1], 10, 100), Mobility: k(w.move, 0.8, 1.14) };
+  return { Damage: k(w.dmg * (w.pellets || 1), 0, 200), 'Fire rate': k(w.rpm, 20, 1300), Accuracy: k(6 - w.spread[0] - w.kick[0], -5, 4.8), Range: k(w.fall[1], 10, 100), Mobility: k(w.move, 0.8, 1.14), Handling: k(.42 - w.ads, 0, .34) };
 }

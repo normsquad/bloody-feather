@@ -18,13 +18,15 @@ export const circle = (cx, cy, r, n = 16, a0 = 0) => Array.from({ length: n }, (
 export const rect = (a, b, c, d, r = 0) => [[a, b, r], [c, b, r], [c, d, r], [a, d, r]];
 
 export class Kit {
-  constructor() { this.v = []; this.i = { lo: [], hi: [], glass: [] }; this.z = Z.BODY; this.g = 0; this.lod = 'lo'; this.m = [new Matrix4()]; this.meta = {}; }
+  constructor() { this.v = []; this.i = { lo: [], hi: [], glass: [] }; this.z = Z.BODY; this.g = 0; this.f = 0; this.lod = 'lo'; this.m = [new Matrix4()]; this.meta = {}; }
   /** Set material zone, moving-part group and detail level for what follows. */
   as(z, g = this.g, lod = this.lod) { this.z = z; this.g = g; this.lod = lod; return this; }
+  /** Parts of the factory sight: they carry a mark (8 on top of the group) and come off when another sight goes on. */
+  sight(fn) { const f = this.f; this.f = 8; fn(); this.f = f; return this; }
   hi(fn) { const l = this.lod; this.lod = 'hi'; fn(); this.lod = l; return this; }
   /** Nest a transform: move in centimetres (x right, y up, f forward), rotate in degrees. */
   at(x, y, f, rx, ry, rz, fn) { const m = new Matrix4().makeRotationFromEuler(new Euler(rx * Math.PI / 180, ry * Math.PI / 180, rz * Math.PI / 180, 'YXZ')).setPosition(x * S, y * S, -f * S); this.m.push(this.m[this.m.length - 1].clone().multiply(m)); fn(); this.m.pop(); return this; }
-  _v(p, n, wear = 0) { const M = this.m[this.m.length - 1], a = new Vector3(p[0] * S, p[1] * S, -p[2] * S).applyMatrix4(M), b = new Vector3(n[0], n[1], -n[2]).transformDirection(M); this.v.push({ p: [a.x, a.y, a.z], n: [b.x, b.y, b.z], z: this.z, g: this.g, w: wear }); return this.v.length - 1; }
+  _v(p, n, wear = 0) { const M = this.m[this.m.length - 1], a = new Vector3(p[0] * S, p[1] * S, -p[2] * S).applyMatrix4(M), b = new Vector3(n[0], n[1], -n[2]).transformDirection(M); this.v.push({ p: [a.x, a.y, a.z], n: [b.x, b.y, b.z], z: this.z, g: this.g | this.f, w: wear }); return this.v.length - 1; }
   _t(a, b, c) { // wind each triangle to agree with its normals
     const A = this.v[a].p, B = this.v[b].p, C = this.v[c].p, u = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], v = [C[0] - A[0], C[1] - A[1], C[2] - A[2]], n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; if (Math.hypot(...n) < 1e-13) return; const q = [0, 1, 2].map(k => this.v[a].n[k] + this.v[b].n[k] + this.v[c].n[k]), I = this.i[this.lod]; n[0] * q[0] + n[1] * q[1] + n[2] * q[2] >= 0 ? I.push(a, b, c) : I.push(a, c, b);
   }

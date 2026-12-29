@@ -1,6 +1,6 @@
 // Who is in which room, and passing on what they say. The same code runs in server.mjs on a normal computer and in cloud/worker.mjs on
 // Cloudflare. It relays what players send without judging it, so it suits friends rather than strangers competing for prizes.
-import crypto from 'node:crypto';
+import crypto from 'node:crypto'; import { nameKey, rude } from '../js/data/names.js';
 export const MAXMSG = 8192, MAXSTATE = 6144;
 export function hub(acc) {
   const rooms = new Map(), people = new Set(), ids = new Map();
@@ -26,8 +26,8 @@ export function hub(acc) {
 
 /** The leaderboard. all: { id: row }. put(id) and del(id) are told about every change. */
 export function board(all, put, del) {
-  const n = (v, m = 1e9) => Number.isFinite(+v) ? Math.max(0, Math.min(m, Math.floor(+v))) : 0, text = (s, m) => String(s || '').normalize('NFKC').replace(/[^\p{L}\p{N}_\-., ]/gu, '').slice(0, m), sorted = () => Object.entries(all).sort((a, b) => b[1].kills - a[1].kills); let writes = 0;
-  return { list: me => sorted().slice(0, 100).map(([id, r]) => ({ ...r, me: id === me })), put(body) { let o; try { o = JSON.parse(body); } catch { return false; } if (!o || !/^[0-9a-f]{24}$/.test(o.id)) return false; all[o.id] = { name: text(o.name, 16) || 'Player', look: text(o.look, 60), lv: n(o.lv, 9999), kills: n(o.kills), wins: n(o.wins), best: n(o.best, 999), rp: n(o.rp, 1e6) }; put(o.id); if (++writes % 50 === 0) for (const [id] of sorted().slice(1000)) { delete all[id]; del(id); } return true; } };
+  const n = (v, m = 1e9) => Number.isFinite(+v) ? Math.max(0, Math.min(m, Math.floor(+v))) : 0, text = (s, m) => String(s || '').normalize('NFKC').replace(/[^\p{L}\p{N}_\-., ]/gu, '').slice(0, m), sorted = () => Object.entries(all).sort((a, b) => b[1].kills - a[1].kills), called = (s, id) => { s = text(s, 16).trim(); if (!s || rude(s)) s = 'Player'; const k = nameKey(s); for (const q in all) if (q !== id && nameKey(all[q].name) === k) return s.slice(0, 11).trim() + ' ' + (1000 + parseInt(id.slice(0, 6), 16) % 9000); return s; }; let writes = 0;
+  return { list: me => sorted().slice(0, 100).map(([id, r]) => ({ ...r, me: id === me })), put(body) { let o; try { o = JSON.parse(body); } catch { return false; } if (!o || !/^[0-9a-f]{24}$/.test(o.id)) return false; all[o.id] = { name: called(o.name, o.id), look: text(o.look, 60), lv: n(o.lv, 9999), kills: n(o.kills), wins: n(o.wins), best: n(o.best, 999), rp: n(o.rp, 1e6) }; put(o.id); if (++writes % 50 === 0) for (const [id] of sorted().slice(1000)) { delete all[id]; del(id); } return true; } };
 }
 /** Pages opened from another address may only be the desktop version, which runs on the player's own computer. */
 export const LOCAL = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;

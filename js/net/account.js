@@ -37,12 +37,19 @@ export class Account {
 
   // -------------------------------------------------------------------------------------------------- news over the socket
   up(tell) { this.tell = tell; if (this.off === 'far' && this.base) this.open(this.base); else this._auth(); } down() { this.tell = null; this.lobby = null; this.bump(); }
-  _auth() { if (this.tell && this.token && this.soc) { this.tell({ t: 'auth', token: this.token }); if (this.say) this.tell({ t: 'st', s: this.say }); } }
+  _auth() { if (this.tell && this.token && this.soc) { this.tell({ t: 'auth', token: this.token }); if (this.say) this.tell({ t: 'st', s: this.say }); if (this.on) this.tell({ t: 'wear', w: this.on }); } }
+  /** What my chicken has on, for the friends who see it next to theirs. */
+  wear(w) { const k = JSON.stringify(w); if (k === this.onK) return; this.onK = k; this.on = w; if (this.tell && this.token) this.tell({ t: 'wear', w }); }
+  /** Our row in the lobby, whether we lead it, and whom it still waits for. */
+  get mine() { const L = this.lobby; return L && this.me ? L.m.find(q => q.id === this.me.id) : null; } get lead() { return !!this.lobby && !!this.me && this.lobby.lead === this.me.id; }
+  get late() { const L = this.lobby; return L ? L.m.filter(q => q.id !== L.lead && q.here && !q.ready) : []; }
+  invite(id) { this.lb('invite', { id, ...this.o.pick() }); }
+  join(q) { this.asks = this.asks.filter(k => k !== q); this.lb('join', { code: q.code }); this.bump(); }
   status(s) { if (s === this.say) return; this.say = s; if (this.tell && this.token) this.tell({ t: 'st', s }); }
   lb(op, o = {}) { if (this.tell) this.tell({ t: 'lb', op, ...o }); else this.o.toast('Not connected', 'Trying to reach the server again.', 'people'); }
   hear(m) {
-    if (m.t === 'soc' && m.d) this.take(m.d); else if (m.t === 'out') this.out(); else if (m.t === 'lobby') { const had = this.lobby; this.lobby = m.d; if (had && !m.d) this.o.left(); if (m.d) this.asks = this.asks.filter(q => q.code !== m.d.code); if (m.why) this.o.toast('Lobby', m.why, 'people'); this.bump(); } else if (m.t === 'go') this.o.go(m);
-    else if (m.t === 'say') { if (m.k === 'ask') this.o.toast('Friend request', `${m.from.name} wants to be your friend.`, 'people'); else if (m.k === 'yes') this.o.toast('New friend', `${m.from.name} accepted.`, 'people'); else if (m.k === 'inv') { this.asks = [...this.asks.filter(q => q.from.id !== m.from.id), m].slice(-5); this.o.toast('Lobby invite', `${m.from.name} invites you. Open Friends to join.`, 'people'); } else if (m.k === 'no') this.o.toast('Lobby', String(m.text), 'people'); this.bump(); }
+    if (m.t === 'soc' && m.d) this.take(m.d); else if (m.t === 'out') this.out(); else if (m.t === 'lobby') { const had = this.lobby; this.lobby = m.d; if (this.o.lobby) this.o.lobby(m.d, had); if (had && !m.d) this.o.left(); if (m.d) this.asks = this.asks.filter(q => q.code !== m.d.code); if (m.why) this.o.toast('Lobby', m.why, 'people'); this.bump(); } else if (m.t === 'go') this.o.go(m);
+    else if (m.t === 'say') { if (m.k === 'ask') this.o.toast('Friend request', `${m.from.name} wants to be your friend.`, 'people'); else if (m.k === 'yes') this.o.toast('New friend', `${m.from.name} accepted.`, 'people'); else if (m.k === 'inv') { this.asks = [...this.asks.filter(q => q.from.id !== m.from.id), m].slice(-5); this.o.toast('Lobby invite', `${m.from.name} wants to play with you.`, 'people'); } else if (m.k === 'sent') this.o.toast('Invite sent', m.from.name, 'people'); else if (m.k === 'here') this.o.toast('Lobby', `${m.from.name} joined your lobby.`, 'people'); else if (m.k === 'no') this.o.toast('Lobby', String(m.text), 'people'); this.bump(); }
   }
   /** Things that wait for an answer. */
   get news() { return this.soc ? this.soc.in.length + this.asks.length : 0; }

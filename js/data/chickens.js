@@ -4,7 +4,7 @@ import { MORE } from './flock.js';
 export const PAT = { solid: 1, laced: 2, barred: 3, speckle: 4, camo: 5, digital: 6, ember: 7, metal: 8, void: 9, sheen: 10, frost: 11, blood: 12, reaper: 13, suit: 14, peacock: 15, tiger: 16, volt: 17, leopard: 18, abyss: 19, circuit: 20, bandage: 21, straw: 22, royal: 23, rust: 24, wasp: 25, dread: 26, pulse: 27, moss: 28, blaze: 29, gilt: 30, soot: 31, rot: 32,
   crust: 34, roast: 35, plucked: 36, mech: 37, gold: 38, gummy: 39, banana: 40, gas: 41, latex: 42, holy: 43, hell: 44, blossom: 45, alien: 46, static: 47,
   lava: 48, aurora: 49, neon: 50, glass: 51, pond: 52, candy: 53, holo: 54, crystal: 55, sun: 56, gears: 57, code: 58, wood: 59, plasma: 60, inkflow: 61, rank: 62,
-  jadestone: 63, dragon: 64, toon: 65, plaid: 66, patches: 67, tux: 68, stripes: 69, silk: 70, cactus: 71, hawaii: 72, macaw: 73, flamingo: 74, eagle: 75 };
+  jadestone: 63, dragon: 64, toon: 65, plaid: 66, patches: 67, tux: 68, stripes: 69, silk: 70, cactus: 71, hawaii: 72, macaw: 73, flamingo: 74, eagle: 75, gem: 76, geode: 77, amber: 78, rune: 79, blocks: 80, opal: 81 };
 /** Patterns are spread over four programs, so that no single one gets big: which one a pattern lives in. */
 export const setOfPat = p => p <= 32 ? 0 : p <= 47 ? 1 : p <= 62 ? 2 : 3;
 export const CHICKENS = {

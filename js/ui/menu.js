@@ -10,7 +10,9 @@ import { ABILITIES } from '../data/abilities.js';
 import { MODES } from '../data/modes.js';
 import { MAPS } from '../world/env.js';
 import { titleTag } from './tags.js';
-import { crest, stepWords } from './ranked.js';
+import { Party } from './party.js';
+import { packWear } from '../net/codec.js';
+import { crest, stepWords, rankMap } from './ranked.js';
 import { rankOf } from '../data/ranks.js';
 import { fmt, mmss } from '../util.js';
 
@@ -46,8 +48,8 @@ export class Menu {
     const tile = (k, ic, t, f) => { const s = h('small'), b = h('button.gt', { type: 'button', onclick: f }, h('i', { html: isArt(ic) ? art(ic) : sym(ic) }), h('span', h('b', t), s)); b.s = s; E[k] = b; return b; };
     this.root.append(
       h('section.match', E.shot = h('button.shot', { type: 'button', 'aria-label': 'Change mode or map', onclick: go('play') }, h('small', 'Next match'), E.mode = h('h1'), E.map = h('b'), E.place = h('span'), h('em', 'CHANGE MODE OR MAP')),
-        E.spawn = h('button.deploy', { type: 'button', onclick: () => x.act.spawn() }, h('b', 'DEPLOY'), E.press = h('kbd', 'SPACE')), E.rk = h('button.rkc', { type: 'button', onclick: () => this.open('ranked') }), h('div.live', E.dot = h('i'), E.lw = h('span')), h('button.lnk', { type: 'button', onclick: () => { this.snd('ui'); x.act.spectate(); } }, h('i', { html: sym('spectate') }), 'Watch the bots fight'), E.bun = h('button.offer', { type: 'button', onclick: () => this.open('bundle', { id: BUNDLES[this.bi].id }) })),
-      E.hero = h('canvas.hero', { role: 'img', 'aria-label': 'Your chicken' }),
+        E.spawn = h('button.deploy', { type: 'button', onclick: () => x.act.spawn() }, h('b', 'DEPLOY'), E.press = h('kbd', 'SPACE')), E.say = h('p.say', { hidden: true }), E.rk = h('button.rkc', { type: 'button', onclick: () => this.open('ranked') }), h('div.live', E.dot = h('i'), E.lw = h('span')), h('button.lnk', { type: 'button', onclick: () => { this.snd('ui'); x.act.spectate(); } }, h('i', { html: sym('spectate') }), 'Watch the bots fight'), E.bun = h('button.offer', { type: 'button', onclick: () => this.open('bundle', { id: BUNDLES[this.bi].id }) })),
+      E.hero = h('canvas.hero', { role: 'img', 'aria-label': 'Your chicken' }), (this.party = new Party(this, x, E.hero)).el,
       E.card = h('button.card', { type: 'button', 'aria-label': 'Your profile', onclick: () => this.open('profile') }, E.lv = h('b.lvn'), h('div', E.nm = h('strong'), h('div.bar', E.xp = h('i')), E.xpt = h('small'))),
       h('section.right', h('h2', 'Challenges', E.claim = h('button.lnk.red', { type: 'button', onclick: () => this._claimAll() }, 'COLLECT ALL')), E.qs = h('div.ql'), h('h2', 'Rewards'), h('div.gts', tile('rew', 'rewards', 'Daily reward', () => this.open('daily')), tile('spin', 'spin', 'Free spin', () => this.open('spin')), tile('gift', 'gift', 'Playtime gift', () => this._gift()))),
       E.pass = h('button.passbar', { type: 'button', onclick: go('pass') }, h('span', h('small', `Season ${SEASON.n}`), h('b', SEASON.name)), E.pt = h('em'), h('div.next', E.pn = h('div.pn'), E.ptx = h('span')), E.pr = h('u')),
@@ -56,7 +58,7 @@ export class Menu {
   }
   /** Open a page from the top bar, or close it when it is already open. */
   go(n) { if (this.win && this.win.locked) return; if (this.win && this.win.name === n) { this.close(); return; } this.open(n); }
-  _bundle(d = 0) { const n = BUNDLES.length, b = BUNDLES[this.bi = (this.bi + d + n) % n], g = b.items.find(q => q.skin), f = b.items.find(q => q.fin); this.e.bun.style.setProperty('--a', b.accent); fill(this.e.bun, h('span', h('small', 'Featured bundle'), h('b', b.name), h('em', fmt(b.gems), h('i', { html: art('gem') }), h('s', fmt(b.old)))), pic(this.x.preview, g ? { gun: g.skin[0], skin: g.skin[1], w: 320, h: 140, yaw: .1 } : { gun: 'swatch', skin: f.fin, w: 320, h: 140, yaw: .42, pitch: .16, roll: .12 })); }
+  _bundle(d = 0) { const own = this.x.prof.d.bought, L = BUNDLES.some(b => !own[b.id]) ? BUNDLES.filter(b => !own[b.id]) : BUNDLES, n = L.length, b = L[this.bi = (this.bi + d + n) % n], g = b.items.find(q => q.skin), f = b.items.find(q => q.fin); this.e.bun.style.setProperty('--a', b.accent); fill(this.e.bun, h('span', h('small', 'Featured bundle'), h('b', b.name), h('em', fmt(b.gems), h('i', { html: art('gem') }), h('s', fmt(b.old)))), pic(this.x.preview, g ? { gun: g.skin[0], skin: g.skin[1], w: 320, h: 140, yaw: .1 } : { gun: 'swatch', skin: f.fin, w: 320, h: 140, yaw: .42, pitch: .16, roll: .12 })); }
   _quests() {
     const P = this.x.prof, E = this.e; fill(E.qs, ...P.d.quests.map((q, i) => { const Q = P.quest(q), [w, ic] = rewardWords(Q.give), ok = q.p >= Q.n; return h('button.q', { type: 'button', class: ok ? 'ok' : '', disabled: !ok, onclick: () => this._claim(i) }, h('div', h('span', Q.text), h('div.bar', h('i', { style: { width: Math.min(100, q.p / Q.n * 100) + '%' } }))), h('div.rw', h('i', { html: art(ic) }), h('b', ok ? 'COLLECT' : `${fmt(q.p)}/${fmt(Q.n)}`), h('small', w))); }));
   }
@@ -64,11 +66,11 @@ export class Menu {
   _claimAll() { const P = this.x.prof, all = []; for (let i = 0; i < 3; i++) { const g = P.claimQuest(i); if (g) all.push(...g); } if (all.length) this.celebrate(all, 'Challenges complete'); this.refresh(); }
   _gift() { const P = this.x.prof, l = P.giftLeft(); if (l === 0) { const g = P.claimGift(); this.celebrate(g, 'Playtime gift'); } else { this.snd('no'); this.toast(l < 0 ? 'All gifts opened for today' : 'Next gift in ' + mmss(l), null, 'gift', l < 0 ? 'They come back at midnight.' : 'Keep playing to open it.'); } }
   /** Your chicken with your primary weapon, turning when you drag it. */
-  hero() { const d = this.x.prof.d, g = d.load.guns[0]; this.x.preview.watch(this.e.hero, { body: d.look, hold: g, holdSkin: d.eq[g] || 'stock', num: 7, spin: false, yaw: this.hy ?? .5, dist: 4.6, cy: .98, }); }
+  hero() { const d = this.x.prof.d, g = d.load.guns[0]; this.x.preview.watch(this.e.hero, { body: d.look, hold: g, mods: this.x.prof.modsOf(g), holdSkin: d.eq[g] || 'stock', num: 7, spin: false, yaw: this.hy ?? .5, dist: 4.6, cy: .98 }); }
   /** Redraw everything that depends on the profile. */
   refresh() {
-    this.dirty = false; const P = this.x.prof, d = P.d, E = this.e; for (const k of ['gems', 'coins', 'spins']) { set(E['c_' + k], short(d[k])); E['c_' + k].parentNode.title = `${{ gems: 'Diamonds', coins: 'Coins', spins: 'Rolls' }[k]}: ${fmt(d[k])}`; } this.fit(); set(E.lv, String(d.lv)); css(E.xp, 'width', d.xp / xpFor(d.lv) * 100 + '%'); set(E.xpt, `${fmt(d.xp)} / ${fmt(xpFor(d.lv))} XP`); set(E.nm, d.name); this._quests(); cls(E.claim, 'on', P.questsReady() > 1);
-    const rk = this.x.ranked, M = MODES[rk ? rk.mode : d.set.mode], air = M.air, A = MAPS[M.map || (rk ? rk.map : d.set.map)], q = rankOf(d.rp); set(E.shot.firstChild, rk ? 'Next match, ranked' : 'Next match'); if (E.rk._k !== d.rp) { E.rk._k = d.rp; fill(E.rk, crest(q.i), h('span', h('small', 'Ranked'), h('b', { style: { color: q.R.c[0] } }, q.name), h('div.bar', h('i', { style: { width: Math.min(100, q.p) + '%', background: q.R.c[0] } }))), h('em', stepWords(d.rp))); } set(E.mode, M.name); set(E.map, A.name); set(E.place, air ? '51 jets, and trenches below' : M.big ? `${A.place}. ${M.size} birds` : A.place); css(E.shot, '--shot', shot(A.id)); this.hero();
+    this.dirty = false; const P = this.x.prof, d = P.d, E = this.e, A = this.x.acct, L = A && A.lobby; if (A) A.wear(packWear(d, P.loadout(), P.tag(true), rankOf(d.rp).i)); for (const k of ['gems', 'coins', 'spins']) { set(E['c_' + k], short(d[k])); E['c_' + k].parentNode.title = `${{ gems: 'Diamonds', coins: 'Coins', spins: 'Rolls' }[k]}: ${fmt(d[k])}`; } this.fit(); set(E.lv, String(d.lv)); css(E.xp, 'width', d.xp / xpFor(d.lv) * 100 + '%'); set(E.xpt, `${fmt(d.xp)} / ${fmt(xpFor(d.lv))} XP`); set(E.nm, d.name); this._quests(); cls(E.claim, 'on', P.questsReady() > 1);
+    const rk = L ? L.rk && { mode: L.mode, map: rankMap(L.mode) } : this.x.ranked, M = MODES[rk ? rk.mode : L ? L.mode : d.set.mode] || MODES.tdm, air = M.air, W = MAPS[M.map || (rk ? rk.map : L ? L.map : d.set.map)] || MAPS.canal, q = rankOf(d.rp); set(E.shot.firstChild, rk ? 'Next match, ranked' : 'Next match'); if (E.rk._k !== d.rp) { E.rk._k = d.rp; fill(E.rk, crest(q.i), h('span', h('small', 'Ranked'), h('b', { style: { color: q.R.c[0] } }, q.name), h('div.bar', h('i', { style: { width: Math.min(100, q.p) + '%', background: q.R.c[0] } }))), h('em', stepWords(d.rp))); } set(E.mode, M.name); set(E.map, W.name); set(E.place, air ? '51 jets, and trenches below' : M.big ? `${W.place}. ${M.size} birds` : W.place); css(E.shot, '--shot', shot(W.id)); set(E.shot.lastChild, L && !A.lead ? 'THE LEADER PICKS THE MATCH' : 'CHANGE MODE OR MAP'); this.hero();
     const pr = P.passReady(), nx = Math.min(PASS.length - 1, P.tiers); set(E.pt, `TIER ${P.tiers} / ${PASS.length}`); set(E.pr, pr ? `${pr} TO COLLECT` : 'VIEW PASS'); cls(E.pass, 'rdy', pr > 0); if (E.pn._i !== nx) { E.pn._i = nx; const r = pieces(PASS[nx])[0]; fill(E.pn, face(this.x, r, 150, 70)); set(E.ptx, P.tiers >= PASS.length ? 'Pass complete' : `Level ${nx + 1}: ${rewardWords(r)[0]}`); }
     const n = Object.values(d.cases).reduce((a, b) => a + b, 0); badge(E.n_cases, n); badge(E.n_pass, pr); badge(E.n_locker, P.fresh()); badge(E.n_feats, P.featsReady()); badge(E.rew, P.dailyReady() ? 1 : 0); if (this.win && this.win.refresh) this.win.refresh();
   }
@@ -78,8 +80,8 @@ export class Menu {
   tick(dt, shown) {
     if ((this.ft = (this.ft || 0) - dt) < 0) { this.ft = 1.5; const N = this.x.prof.featNews(); if (N.length > 3) this.toast(`${N.length} achievements unlocked`, null, 'trophy', 'Collect the rewards on the achievements page.'); else for (const f of N) this.toast('Achievement unlocked', f.give, 'trophy', f.name); if (N.length) this.snd('quest', { v: .8 }); }
     if (this.dirty) this.refresh(); this._rain(dt); this._lvl(dt); if (this.win && this.win.tick) this.win.tick(dt); if (!shown) return; const E = this.e, x = this.x, P = x.prof; this.t1 = (this.t1 || 0) - dt; if (this.t1 < 0) {
-      this.t1 = .25; this.fit(); const w = P.wheelLeft(), g = P.giftLeft(), s = x.ses(), n = x.net(); set(E.spin.s, w > 0 ? 'Ready in ' + mmss(w) : 'Ready now'); cls(E.spin, 'rdy', w <= 0); set(E.gift.s, g < 0 ? 'Back tomorrow' : g === 0 ? 'Ready now' : 'Opens in ' + mmss(g)); cls(E.gift, 'rdy', g === 0); set(E.rew.s, P.dailyReady() ? 'Ready now' : 'Collected today'); cls(E.rew, 'rdy', P.dailyReady());
-      set(E.lw, n.words); css(E.dot, 'background', n.online ? '#59c36a' : '#b98a2f'); set(E.press, x.input.dev === 'pad' ? (x.input.xb ? 'Y' : '△') : x.input.dev === 'touch' ? 'TAP' : 'SPACE'); void s; }
+      this.t1 = .25; this.fit(); this.party.tick(); this.party.button(); const w = P.wheelLeft(), g = P.giftLeft(), s = x.ses(), n = x.net(); set(E.spin.s, w > 0 ? 'Ready in ' + mmss(w) : 'Ready now'); cls(E.spin, 'rdy', w <= 0); set(E.gift.s, g < 0 ? 'Back tomorrow' : g === 0 ? 'Ready now' : 'Opens in ' + mmss(g)); cls(E.gift, 'rdy', g === 0); set(E.rew.s, P.dailyReady() ? 'Ready now' : 'Collected today'); cls(E.rew, 'rdy', P.dailyReady());
+      { const L = x.acct && x.acct.lobby, k = L ? L.m.length - 1 : 0; set(E.lw, L ? k ? `In a lobby with ${k} friend${k > 1 ? 's' : ''}` : 'Your lobby is open. Invite somebody' : n.words); } css(E.dot, 'background', n.online || x.acct && x.acct.lobby ? '#59c36a' : '#b98a2f'); set(E.press, x.input.dev === 'pad' ? (x.input.xb ? 'Y' : '△') : x.input.dev === 'touch' ? 'TAP' : 'SPACE'); void s; }
     this.tt = (this.tt ?? 9) + dt; if (this.tt > 9) { this.tt = 0; this.tip = (this.tip + 1) % TIPS.length; set(E.tip, TIPS[this.tip]); this._bundle(1); }
   }
 
@@ -98,7 +100,7 @@ export class Menu {
   /** The level-up card that slides in at the side of the screen. */
   level(u) { this.lvq.push(u); }
   _lvl(dt) {
-    if (this.win && this.win.full) { if (this.lvc) { this.lvc.remove(); this.lvc = null; this.lvt = 0; } return; } // the page after a match shows it itself; the card comes afterwards
+    if (this.x.ses().reel || this.win && this.win.full) { if (this.lvc) { this.lvc.remove(); this.lvc = null; this.lvt = 0; } return; } // the page after a match shows it itself; the card comes afterwards
     if (this.lvt > 0) { this.lvt -= dt; if (this.lvt <= 0 && this.lvc) { const c = this.lvc; this.lvc = null; c.classList.add('bye'); setTimeout(() => c.remove(), 450); this.lvt = 0; this.lvw = .35; } return; } if (this.lvw > 0) { this.lvw -= dt; return; } const u = this.lvq.shift(); if (!u) return;
     const r = PASS[u.lv - 1], list = pieces(u.give); this.lvc = h('div.lvup', h('small', 'Level up'), h('b.n', String(u.lv)), h('div.lg', ...list.map(g => h('span', h('i', { html: art(rewardWords(g)[1]) }), '+' + rewardWords(g)[0]))), r ? h('div.lp', face(this.x, pieces(r)[0], 160, 76), h('span', h('small', `Battle pass tier ${u.lv}`), h('b', pieces(r).map(q => rewardWords(q)[0]).join(' + ')))) : null); fill(this.side, this.lvc); this.lvt = 6.2; this.snd('level', { v: .75 }); if (u.give.coins) this.snd('coins', { v: .35, d: .35 });
   }

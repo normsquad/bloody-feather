@@ -1,5 +1,20 @@
 // The version of the game and what changed in each one, newest first. After a change: add an entry here, then run  node tools/release.mjs
 export const UPDATES = [
+  { v: '1.7.0', date: '29 December 2026', name: 'Instant Replay', list: [
+    ['New', 'Match Replay. When a match ends, press MATCH REPLAY to watch all of it again. Follow anybody, look through their eyes or fly around freely, in slow motion, fast forward or backwards.'],
+    ['New', 'Clips. Press C during a replay to start filming and C again to stop. The video is saved on your computer.'],
+    ['New', 'Mod Bench, in the loadout. Fit scopes, barrels, magazines, grips and more to your guns, each with a 3D preview. Bots turn up with their own builds.'],
+    ['New', 'Your friends stand next to you on the main menu when they join your lobby. Pick the mode and map as always, and everybody readies up right there.'],
+    ['New', 'Ranked can be played together with friends in a lobby.'],
+    ['New', 'Seven gem bundles with chickens, finishes and titles you can not get anywhere else. Each one can be bought once.'],
+    ['New', 'Achievements for finishing sets, and for using the Mod Bench.'],
+    ['Better', 'In Conquer, your team leaves birds behind to defend the points you took.'],
+    ['Better', 'Capture the Flag is now first to four.'],
+    ['Better', 'The number on LOCKER goes down as soon as you click a new item. You do not have to equip it.'],
+    ['Better', 'Nobody can take a name that is already used, and rude names are refused.'],
+    ['Better', 'You can send three lobby invites every five seconds.'],
+    ['Fixed', 'The train in the city is solid. No more walking through it.'],
+  ] },
   { v: '1.6.6', date: '28 December 2026', name: 'Early Bird', list: [
     ['Fixed', 'Updates no longer get stuck behind the daily rewards. If you are busy in the menu, a button tells you that an update is ready.'],
     ['Better', 'The newest Windows download updates itself before the game opens.'],

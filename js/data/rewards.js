@@ -34,13 +34,13 @@ export const QUESTS = [
   { id: 'damage', text: 'Deal 10,000 damage', n: 10000, on: 'damage', give: { coins: 30000 } },
 ];
 export const BUNDLES = [
-  { id: 'afterdark', name: 'After Dark', c: ['#7a1a6a', '#1a0820'], accent: '#ff5ad2', old: 3200, gems: 1100, value: '3x value', items: [{ bird: 'pulse' }, { fin: 'neon' }, { title: 'neon' }, { spins: 3 }] },
-  { id: 'eclipse', name: 'Blood Moon', c: ['#6a1620', '#1c070b'], accent: '#e0344a', old: 2400, gems: 750, value: '3x value', items: [{ skin: ['warden', 'eclipse'] }, { spins: 5 }, { case: 'diamond', n: 1 }] },
-  { id: 'rookie', name: 'First Contract', c: ['#27507a', '#0c1a2a'], accent: '#6fb0e8', old: 1200, gems: 400, value: '3x value', items: [{ fin: 'tartan' }, { coins: 25000 }, { spins: 3 }] },
-  { id: 'gilded', name: 'High Command', c: ['#7a5818', '#241805'], accent: '#e8b84a', old: 3600, gems: 1400, value: '2x value', items: [{ bird: 'king' }, { skin: ['judge', 'gold'] }, { coins: 80000 }] },
-  { id: 'longship', name: 'Longship', c: ['#4a3a2a', '#15100a'], accent: '#d08a4a', old: 1900, gems: 700, value: '2x value', items: [{ bird: 'northman' }, { fin: 'tartan' }, { case: 'lethal', n: 2 }] },
-  { id: 'arcade', name: 'Insert Coin', c: ['#1a4a2a', '#08150c'], accent: '#4aff6a', old: 1800, gems: 600, value: '3x value', items: [{ fin: 'pixel' }, { fin: 'comic' }, { case: 'ability', n: 1 }, { coins: 30000 }] },
-  { id: 'breaker', name: 'Signal Breaker', c: ['#1c5a44', '#0c1f1a'], accent: '#4fd8a0', old: 2400, gems: 850, value: '3x value', items: [{ skin: ['raptor', 'circuit'] }, { skin: ['striker', 'circuit'] }, { coins: 50000 }, { case: 'gold', n: 2 }] },
+  { id: 'v_ruby', name: 'Blood Moon', c: ['#8a1020', '#1c0308'], accent: '#ff2a4a', old: 4200, gems: 1500, items: [{ bird: 'ruby' }, { fin: 'ruby' }, { title: 'g_ruby' }, { spins: 5 }] },
+  { id: 'v_diamond', name: 'High Command', c: ['#4a6a8a', '#0a1420'], accent: '#bfe6ff', old: 7000, gems: 2500, items: [{ bird: 'brilliant' }, { fin: 'diamond' }, { title: 'g_diamond' }, { coins: 100000 }] },
+  { id: 'v_geode', name: 'After Dark', c: ['#4a1a8a', '#12061f'], accent: '#b060ff', old: 3200, gems: 1100, items: [{ bird: 'amethyst' }, { fin: 'geode' }, { title: 'g_geode' }, { spins: 3 }] },
+  { id: 'v_amber', name: 'First Contract', c: ['#8a4a0c', '#1f0f03'], accent: '#ffa52a', old: 1500, gems: 500, items: [{ bird: 'amber' }, { fin: 'amber' }, { title: 'g_amber' }, { coins: 25000 }] },
+  { id: 'v_opal', name: 'Signal Breaker', c: ['#1c5a5a', '#07131a'], accent: '#5ae0c8', old: 4200, gems: 1500, items: [{ bird: 'opal' }, { fin: 'opal' }, { title: 'g_opal' }, { case: 'gold', n: 2 }] },
+  { id: 'v_rune', name: 'Longship', c: ['#1a3f8a', '#050c20'], accent: '#58c8ff', old: 3000, gems: 1000, items: [{ bird: 'jarl' }, { fin: 'runes' }, { title: 'g_rune' }, { case: 'lethal', n: 2 }] },
+  { id: 'v_block', name: 'Insert Coin', c: ['#0f5a34', '#04130b'], accent: '#2aff80', old: 3000, gems: 1000, items: [{ bird: 'highscore' }, { fin: 'blocks' }, { title: 'g_block' }, { case: 'ability', n: 1 }] },
 ];
 /** Redeemable once each, in the Rewards window. */
 export const CODES = { FEATHER: { gems: 500 }, DUGIN: { coins: 20000 }, CANALYARD: { spins: 3 }, FIRSTDAY: { case: 'gold', n: 1 } };
